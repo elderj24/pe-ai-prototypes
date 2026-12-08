@@ -1,0 +1,330 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria - Birch Caregiver Desk Beta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a scheduler's console. Summary strip, then open visits beside a match panel; new-caregiver support, value and guardrails on tabs. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --good:#0a6b0a; --good-bg:#e4f3e4; --warn:#7a4f00; --warn-bg:#fdf1d3; --crit:#b02a2a; --crit-bg:#fbe5e3;
+  --code:#f0efeb;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px;display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:flex-end}
+header p{margin:6px 0 0;color:var(--ink2);max-width:74ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2;margin-top:2px} .kpi .s{font-size:12px;color:var(--ink2)}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.hint{font-size:12px;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tbody tr.pick{cursor:pointer} tbody tr.pick:hover,tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.st-good{background:var(--good-bg);color:var(--good)} .st-warn{background:var(--warn-bg);color:var(--warn)} .st-crit{background:var(--crit-bg);color:var(--crit)} .st-info{background:var(--accent-soft);color:var(--accent)} .st-off{background:var(--line);color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13px}
+.btn:hover{border-color:var(--ink2)} .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.detail{position:sticky;top:12px;display:grid;gap:12px}
+@media (max-width:1000px){.detail{position:static}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:13px;align-items:start}
+ul.checks .ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.ic.ok{background:var(--good-bg);color:var(--good)} .ic.no{background:var(--crit-bg);color:var(--crit)} .ic.q{background:var(--warn-bg);color:var(--warn)}
+ul.checks small{display:block;color:var(--muted);font-size:12px}
+.draft{width:100%;min-height:130px;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.55;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.status{font-size:12.5px;color:var(--muted);margin:0}
+.calc{display:grid;gap:12px}
+.calc .row{display:grid;grid-template-columns:minmax(0,1fr) 150px 64px;gap:10px;align-items:center;font-size:13px}
+.calc input{width:100%;accent-color:var(--accent)}
+@media (max-width:560px){.calc .row{grid-template-columns:minmax(0,1fr) 90px 52px}}
+.math{font-family:var(--f-mono);font-size:12.5px;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 12px;line-height:1.75;overflow-x:auto;white-space:pre}
+.guard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.guard div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.guard h3{margin-bottom:4px}
+.guard p{margin:0;color:var(--ink2);font-size:13px}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-left:6px}
+.tag.real{color:var(--good)} .tag.mockt{color:var(--warn)}
+.sla{display:block;height:6px;border-radius:3px;background:var(--line);width:90px;overflow:hidden}
+.sla i{display:block;height:6px}
+section[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:560px){h1{font-size:22px}}
+@media (prefers-reduced-motion:no-preference){tbody tr.pick{transition:background .12s}}
+</style>
+<style>
+/* Birch skin: warm and human for a care team. Fraunces display over Nunito Sans, cream and forest green, soft cards and pill tabs. */
+:root{--bg:#f8f3ea;--surface:#fffdf8;--raised:#fff;--ink:#26231d;--ink2:#575045;--muted:#6f6759;--line:#ebe2d2;--line2:#d3c5ad;--accent:#2f6b4f;--accent-ink:#fff;--accent-soft:#e2eee5;--code:#f4ede1;--shadow:0 1px 2px rgba(70,45,10,.06),0 6px 18px rgba(70,45,10,.07);
+  --f-head:"Fraunces",Georgia,serif;--f-body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"Geist Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--surface:#1f1c17;--raised:#27231d;--ink:#f3ede2;--ink2:#cfc6b6;--muted:#a99f8e;--line:#332e26;--line2:#4a4336;--accent:#86c9a5;--accent-ink:#0f241a;--accent-soft:#1d3328;--code:#1a1814;--shadow:none}}
+:root[data-theme="dark"]{--bg:#15130f;--surface:#1f1c17;--raised:#27231d;--ink:#f3ede2;--ink2:#cfc6b6;--muted:#a99f8e;--line:#332e26;--line2:#4a4336;--accent:#86c9a5;--accent-ink:#0f241a;--accent-soft:#1d3328;--code:#1a1814;--shadow:none}
+body{font-size:14.5px}
+h1{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.08}
+h2{font-family:var(--f-head);font-size:20px;font-weight:600}
+.eyebrow{color:var(--accent);font-weight:700}
+.banner{border:0;border-radius:12px}
+.kpis{gap:12px}
+.kpi{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
+.kpi .v{font-size:30px;font-weight:600}
+nav.tabs{border:0;gap:8px;padding-bottom:2px}
+nav.tabs button{border:1px solid var(--line2);border-radius:999px;padding:7px 16px;color:var(--ink2)}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card,.guard div{border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.btn{border-radius:999px;padding:6px 14px}
+.draft,.math{border-radius:12px}
+tbody tr.pick:hover td:first-child,tbody tr[aria-selected="true"] td:first-child{border-radius:10px 0 0 10px}
+tbody tr.pick:hover td:last-child,tbody tr[aria-selected="true"] td:last-child{border-radius:0 10px 10px 0}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Beta · home and community-based care</div>
+    <h1>Birch caregiver desk</h1>
+    <p>Matches caregivers to next week's open visits and flags new caregivers who may need support. Schedulers decide.</p>
+  </div>
+  <div class="hint num">Synthetic company · week of Nov 2, 2026</div>
+</header>
+<div class="banner" role="note"><b>Synthetic data.</b> Birch Home Care and its people are invented; clients and caregivers appear as codes.</div>
+
+<div class="kpis" id="kpis"></div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-shifts" aria-selected="true" aria-controls="p-shifts">Open visits</button>
+  <button role="tab" id="t-new" aria-selected="false" aria-controls="p-new">New caregiver support</button>
+  <button role="tab" id="t-value" aria-selected="false" aria-controls="p-value">Value estimate</button>
+  <button role="tab" id="t-guard" aria-selected="false" aria-controls="p-guard">Guardrails</button>
+</nav>
+
+<section id="p-shifts" role="tabpanel" aria-labelledby="t-shifts">
+  <div class="main">
+    <div class="card">
+      <h2>Unfilled visits, next seven days</h2>
+      <p class="hint" style="margin:4px 0 0">Riskiest visits first. Click one for ranked caregivers.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter by region"></div>
+      <div class="tablewrap" id="shifts"></div>
+    </div>
+    <aside class="card detail" id="detail" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="p-new" role="tabpanel" aria-labelledby="t-new" hidden>
+  <div class="card">
+    <h2>Caregivers in their first 90 days</h2>
+    <p class="hint" style="margin:4px 0 8px">Signals from scheduling, payroll and supervision trigger support only, never discipline or pay decisions.</p>
+    <div class="tablewrap" id="newhires"></div>
+    <p class="status" id="newnote" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<section id="p-value" role="tabpanel" aria-labelledby="t-value" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>What fewer missed visits and early exits could be worth</h2>
+      <p class="hint" style="margin:4px 0 14px">A back-of-envelope with example inputs: billable hours kept plus replacement cost avoided.</p>
+      <div class="calc">
+        <div class="row"><label for="hrs">Authorized hours a week</label><input id="hrs" type="range" min="20000" max="200000" step="5000" value="90000"><output id="hrsO" class="num"></output></div>
+        <div class="row"><label for="miss">Share of hours missed today</label><input id="miss" type="range" min="2" max="15" step="0.5" value="7"><output id="missO" class="num"></output></div>
+        <div class="row"><label for="rec">Share of missed hours recovered</label><input id="rec" type="range" min="0" max="50" step="5" value="20"><output id="recO" class="num"></output></div>
+        <div class="row"><label for="rate">Margin per billed hour</label><input id="rate" type="range" min="3" max="12" step="0.5" value="6"><output id="rateO" class="num"></output></div>
+        <div class="row"><label for="hires">New caregivers a year</label><input id="hires" type="range" min="500" max="8000" step="250" value="3000"><output id="hiresO" class="num"></output></div>
+        <div class="row"><label for="saves">Early exits avoided</label><input id="saves" type="range" min="0" max="15" step="1" value="5"><output id="savesO" class="num"></output></div>
+        <div class="row"><label for="rcost">Cost to replace a caregiver</label><input id="rcost" type="range" min="1500" max="6000" step="250" value="3500"><output id="rcostO" class="num"></output></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>The arithmetic</h2>
+      <div class="math" id="math" style="margin-top:8px"></div>
+      <p class="status" style="margin-top:10px">A pilot would measure results against a matched region.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p-guard" role="tabpanel" aria-labelledby="t-guard" hidden>
+  <div class="guard">
+    <div><h3>Schedules and visits <span class="tag mockt">mocked</span></h3><p>In production, authorizations, visits and caregiver availability come from the scheduling and visit verification systems. Here they are synthetic rows.</p></div>
+    <div><h3>Matching <span class="tag real">runs here</span></h3><p>A transparent score from continuity, credentials, distance, availability and overtime. Every point traces to a named factor the scheduler can see.</p></div>
+    <div><h3>Scheduler decides</h3><p>The desk ranks caregivers and drafts the offer. The scheduler picks, edits and sends through the normal channel.</p></div>
+    <div><h3>Credentials are hard rules</h3><p>A caregiver without the required training or a current background check is never offered the visit, whatever the score.</p></div>
+    <div><h3>Support, not judgment</h3><p>New-caregiver signals open a support action. They are kept out of performance, pay and termination decisions, in line with AI-in-employment rules.</p></div>
+    <div><h3>Fair treatment</h3><p>No age, gender, race or other personal attributes are used to rank caregivers or flag new hires. Outcomes are checked for disparities.</p></div>
+    <div><h3>Data tier: regulated</h3><p>Client care plans are health information and stay inside the company's controls. Prompts use client and caregiver codes, not names.</p></div>
+    <div><h3>Measured, not assumed</h3><p>A matched region without the desk sets the baseline for fill rate, missed hours and retention.</p></div>
+  </div>
+</section>
+
+<footer>Birch Caregiver Desk Beta · prepared by JD Elder · synthetic data to show the workflow. Scoring weights are illustrative.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Open visits. need: required credentials. crit: client can't safely miss (e.g. medication support, transfer assistance).
+const V=[
+ {id:"V-5521",cl:"Client 1043",reg:"North",day:"Mon Nov 2",time:"7:00–9:00",hrs:2,svc:"Personal care, transfer assist",need:["CNA"],crit:true},
+ {id:"V-5528",cl:"Client 2210",reg:"North",day:"Mon Nov 2",time:"18:00–22:00",hrs:4,svc:"Medication reminders, meal prep",need:["Med aide"],crit:true},
+ {id:"V-5534",cl:"Client 0877",reg:"Central",day:"Tue Nov 3",time:"9:00–13:00",hrs:4,svc:"Companion, light housekeeping",need:[],crit:false},
+ {id:"V-5540",cl:"Client 3302",reg:"Central",day:"Tue Nov 3",time:"14:00–16:00",hrs:2,svc:"Personal care",need:["CNA"],crit:false},
+ {id:"V-5547",cl:"Client 1508",reg:"South",day:"Wed Nov 4",time:"6:00–10:00",hrs:4,svc:"Personal care, Hoyer lift",need:["CNA","Lift trained"],crit:true},
+ {id:"V-5553",cl:"Client 2645",reg:"South",day:"Wed Nov 4",time:"12:00–16:00",hrs:4,svc:"Day program transport",need:["Driver"],crit:false},
+ {id:"V-5560",cl:"Client 0419",reg:"North",day:"Thu Nov 5",time:"8:00–12:00",hrs:4,svc:"Respite care",need:[],crit:false},
+ {id:"V-5566",cl:"Client 3871",reg:"Central",day:"Fri Nov 6",time:"20:00–8:00",hrs:12,svc:"Overnight supervision",need:["Overnight cleared"],crit:true}
+];
+// Caregivers. creds, region, hours this week (40 = overtime threshold), known clients (continuity), miles by region, available days.
+const C=[
+ {id:"CG-118",reg:"North",creds:["CNA","Med aide"],wk:36,knows:["Client 1043","Client 2210"],mi:{North:4,Central:14,South:26},days:["Mon","Tue","Thu","Fri"]},
+ {id:"CG-204",reg:"North",creds:["CNA"],wk:28,knows:["Client 0419"],mi:{North:6,Central:11,South:22},days:["Mon","Wed","Thu"]},
+ {id:"CG-231",reg:"Central",creds:["CNA","Lift trained"],wk:32,knows:["Client 3302","Client 1508"],mi:{North:13,Central:5,South:12},days:["Tue","Wed","Fri"]},
+ {id:"CG-260",reg:"Central",creds:[],wk:20,knows:["Client 0877"],mi:{North:12,Central:3,South:15},days:["Mon","Tue","Wed","Thu","Fri"]},
+ {id:"CG-295",reg:"South",creds:["CNA","Lift trained","Driver"],wk:39,knows:["Client 1508","Client 2645"],mi:{North:27,Central:12,South:5},days:["Mon","Wed","Thu"]},
+ {id:"CG-312",reg:"South",creds:["Driver"],wk:16,knows:[],mi:{North:25,Central:10,South:7},days:["Tue","Wed","Fri"]},
+ {id:"CG-340",reg:"Central",creds:["Med aide","Overnight cleared"],wk:24,knows:["Client 3871"],mi:{North:10,Central:6,South:13},days:["Thu","Fri"]},
+ {id:"CG-377",reg:"North",creds:["CNA","Med aide","Overnight cleared"],wk:30,knows:[],mi:{North:5,Central:9,South:24},days:["Mon","Tue","Wed","Fri"]}
+];
+const W={cont:35,dist:25,ot:20,hrs:10,reg:10};
+function rank(v){
+  const dow=v.day.slice(0,3);
+  return C.map(c=>{
+    const missing=v.need.filter(n=>!c.creds.includes(n));
+    const avail=c.days.includes(dow);
+    const elig=!missing.length&&avail;
+    const cont=c.knows.includes(v.cl);
+    const mi=c.mi[v.reg];
+    const ot=c.wk+v.hrs>40;
+    const f=[
+      ["Knows this client",cont?W.cont:0,cont?"Has served this client before":"New to this client"],
+      ["Travel distance",Math.round(W.dist*Math.max(0,1-mi/30)),mi+" miles"],
+      ["No overtime",ot?0:W.ot,ot?"Would reach "+(c.wk+v.hrs)+" hours (overtime)":(c.wk+v.hrs)+" hours this week"],
+      ["Wants more hours",Math.round(W.hrs*Math.max(0,(32-c.wk)/32)),c.wk+" hours scheduled"],
+      ["Home region",c.reg===v.reg?W.reg:0,c.reg===v.reg?"Same region":c.reg+" region"]
+    ];
+    return {c,elig,missing,avail,ot,mi,cont,f,score:f.reduce((a,x)=>a+x[1],0)};
+  }).sort((a,b)=>(b.elig-a.elig)||b.score-a.score);
+}
+const OFFERED={};let SEL=V[0].id,REG="All";
+const sorted=()=>V.slice().sort((a,b)=>(b.crit-a.crit)||V.indexOf(a)-V.indexOf(b));
+function drawKpis(){
+  const hrs=V.reduce((a,v)=>a+v.hrs,0), crit=V.filter(v=>v.crit).length;
+  $("#kpis").innerHTML=[["Visits scheduled next week","2,340","across three regions · illustrative total; only the "+V.length+" unfilled visits are listed below"],["Open visits",String(V.length),hrs+" hours unfilled"],["Critical visits open",String(crit),"medication or transfer support"],["Offers drafted",String(Object.keys(OFFERED).length),"sent by schedulers"],["New caregivers to support",String(NH.filter(n=>sig(n).score>=40).length),"of "+NH.length+" in their first 90 days"]]
+    .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
+}
+function drawFilters(){
+  $("#filters").innerHTML=["All","North","Central","South"].map(r=>`<button class="btn" type="button" data-r="${r}" aria-pressed="${r===REG}">${r}</button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{REG=b.dataset.r;drawFilters();drawShifts()}));
+}
+function drawShifts(){
+  const rows=sorted().filter(v=>REG==="All"||v.reg===REG);
+  $("#shifts").innerHTML=`<table><thead><tr><th>Visit</th><th>When</th><th>Service</th><th class="r">Hours</th><th>Best match</th><th>Status</th></tr></thead><tbody>${rows.map(v=>{const top=rank(v).find(r=>r.elig),o=OFFERED[v.id];
+    return `<tr class="pick" tabindex="0" data-id="${v.id}" aria-selected="${v.id===SEL}"><td class="num">${v.id}<span class="hint" style="display:block;font-family:var(--f-body)">${esc(v.cl)} · ${v.reg}</span></td><td style="white-space:nowrap">${esc(v.day)}<span class="hint num" style="display:block">${v.time}</span></td><td>${esc(v.svc)}${v.crit?' <span class="pill st-crit">Critical</span>':""}</td><td class="r num">${v.hrs}</td><td>${top?`<span class="num">${top.c.id}</span> <span class="hint">· ${top.score}</span>`:'<span class="pill st-warn">No eligible caregiver</span>'}</td><td>${o?`<span class="pill st-info">✓ Offered to ${o}</span>`:'<span class="hint">Open</span>'}</td></tr>`}).join("")}</tbody></table>`;
+  $("#shifts").querySelectorAll("tr.pick").forEach(tr=>{const go=()=>{SEL=tr.dataset.id;drawShifts();drawDetail()};tr.addEventListener("click",go);tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+let PICK=null;
+function drawDetail(){
+  const v=V.find(x=>x.id===SEL),r=rank(v),o=OFFERED[v.id];
+  const el=r.filter(x=>x.elig).slice(0,3);
+  if(!PICK||!el.find(x=>x.c.id===PICK))PICK=el.length?el[0].c.id:null;
+  const p=el.find(x=>x.c.id===PICK);
+  const msg=p?`Hi ${p.c.id}, we have an open visit for ${v.cl} on ${v.day}, ${v.time} (${v.hrs} hours, ${v.svc.toLowerCase()}). ${p.cont?"You've worked with this client before. ":""}It's about ${p.mi} miles from your area. Reply YES to accept or NO to pass. Thank you!`:"";
+  $("#detail").innerHTML=`<div><div class="eyebrow">${v.reg} region · ${esc(v.day)} ${v.time}</div><h2>${v.id} · ${esc(v.cl)}</h2></div>
+   <dl class="kv"><dt>Service</dt><dd>${esc(v.svc)}</dd><dt>Hours</dt><dd class="num">${v.hrs}</dd><dt>Requires</dt><dd>${v.need.length?v.need.map(esc).join(", "):"No special credential"}</dd><dt>Priority</dt><dd>${v.crit?'<span class="pill st-crit">Critical: cannot be missed safely</span>':"Standard"}</dd></dl>
+   <h3>Best-matched caregivers</h3>
+   ${el.length?`<div class="tablewrap"><table><thead><tr><th></th><th>Caregiver</th><th class="r">Score</th><th>Why</th></tr></thead><tbody>${el.map(x=>`<tr><td><input type="radio" name="pick" id="pk-${x.c.id}" value="${x.c.id}" ${x.c.id===PICK?"checked":""} ${o?"disabled":""} aria-label="Choose ${x.c.id}"></td><td class="num"><label for="pk-${x.c.id}">${x.c.id}</label></td><td class="r num">${x.score}</td><td class="hint" style="font-size:12px">${x.f.filter(f=>f[1]>0).map(f=>esc(f[0])+" +"+f[1]).join(" · ")}${x.ot?' · <span style="color:var(--warn)">overtime</span>':""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="status">No caregiver has the required credentials and availability. Escalate to the regional manager or a partner agency.</p>`}
+   <p class="hint" style="margin:0">${r.filter(x=>!x.elig).length} caregivers excluded: ${[...new Set(r.filter(x=>!x.elig).map(x=>x.missing.length?"missing "+x.missing.join(", "):"not available that day"))].join("; ")}.</p>
+   ${p?`<div><label class="eyebrow" for="draft">Draft offer text</label><textarea class="draft" id="draft" style="margin-top:6px;min-height:100px" ${o?"readonly":""}>${esc(msg)}</textarea></div>
+   <div class="actions"><button class="btn primary" type="button" id="offer" ${o?"disabled":""}>${o?"Offered":"Send offer to "+p.c.id}</button></div>`:""}
+   <p class="status">${o?`Offered to ${o}. In production the reply updates the schedule and visit verification record. Nothing leaves this page.`:"The scheduler chooses the caregiver and can edit the text before sending."}</p>`;
+  $("#detail").querySelectorAll('input[name="pick"]').forEach(i=>i.addEventListener("change",()=>{PICK=i.value;drawDetail()}));
+  const b=$("#offer");if(b)b.addEventListener("click",()=>{OFFERED[v.id]=PICK;drawKpis();drawShifts();drawDetail()});
+}
+/* new caregivers */
+const NH=[
+ {id:"CG-401",reg:"North",days:18,missed:0,cut:false,mentor:true,commute:9,payIssue:false,hrsWant:30,hrsGot:28},
+ {id:"CG-405",reg:"Central",days:26,missed:2,cut:true,mentor:false,commute:22,payIssue:false,hrsWant:32,hrsGot:14},
+ {id:"CG-409",reg:"South",days:41,missed:1,cut:false,mentor:false,commute:24,payIssue:true,hrsWant:35,hrsGot:31},
+ {id:"CG-412",reg:"North",days:55,missed:0,cut:false,mentor:true,commute:6,payIssue:false,hrsWant:25,hrsGot:26},
+ {id:"CG-416",reg:"Central",days:12,missed:1,cut:false,mentor:false,commute:15,payIssue:false,hrsWant:30,hrsGot:22},
+ {id:"CG-420",reg:"South",days:67,missed:3,cut:true,mentor:true,commute:18,payIssue:false,hrsWant:38,hrsGot:20},
+ {id:"CG-423",reg:"North",days:33,missed:0,cut:false,mentor:false,commute:28,payIssue:false,hrsWant:30,hrsGot:30},
+ {id:"CG-427",reg:"Central",days:79,missed:0,cut:false,mentor:true,commute:8,payIssue:false,hrsWant:20,hrsGot:21}
+];
+const SIG=[
+ {k:"hrs",label:"Getting far fewer hours than wanted",w:30,t:n=>n.hrsGot<n.hrsWant*0.75,v:n=>n.hrsGot+" of "+n.hrsWant+" hrs"},
+ {k:"missed",label:"Missed or late-cancelled visits",w:20,t:n=>n.missed>=2,v:n=>n.missed+" in 30 days"},
+ {k:"mentor",label:"No mentor check-in yet",w:15,t:n=>!n.mentor,v:n=>n.mentor?"done":"not yet"},
+ {k:"commute",label:"Long average drive between visits",w:15,t:n=>n.commute>=20,v:n=>n.commute+" miles"},
+ {k:"pay",label:"Open payroll question",w:20,t:n=>n.payIssue,v:n=>n.payIssue?"open":"none"}
+];
+function sig(n){const on=SIG.filter(s=>s.t(n));return {on,score:on.reduce((a,s)=>a+s.w,0)}}
+function action(n,on){
+  const a=[];
+  if(on.find(s=>s.k==="hrs"))a.push("offer more hours from the open visits list");
+  if(on.find(s=>s.k==="pay"))a.push("resolve the payroll question this week");
+  if(on.find(s=>s.k==="mentor"))a.push("schedule a mentor ride-along");
+  if(on.find(s=>s.k==="commute"))a.push("cluster visits closer to home");
+  if(on.find(s=>s.k==="missed"))a.push("supervisor check-in on barriers (transport, childcare)");
+  return a.length?a.join("; "):"no action; routine check-in at day 90";
+}
+const DONE={};
+function drawNew(){
+  const rows=NH.map(n=>({n,...sig(n)})).sort((a,b)=>b.score-a.score);
+  $("#newhires").innerHTML=`<table><thead><tr><th>Caregiver</th><th class="r">Day</th><th>Signals</th><th class="r">Score</th><th>Suggested support</th><th></th></tr></thead><tbody>${rows.map(r=>{const t=r.score>=40?["Support now","st-crit"]:r.score>=20?["Check in","st-warn"]:["On track","st-good"];
+    return `<tr><td class="num">${r.n.id}<span class="hint" style="display:block;font-family:var(--f-body)">${r.n.reg}</span></td><td class="r num">${r.n.days}</td><td>${r.on.length?r.on.map(s=>`<span class="pill st-off" style="margin:1px 2px 1px 0" title="${esc(s.v(r.n))}">${esc(s.label)}</span>`).join(""):'<span class="hint">None</span>'}</td><td class="r num">${r.score}</td><td style="min-width:220px"><span class="pill ${t[1]}">${t[0]}</span> <span style="font-size:13px">${esc(action(r.n,r.on))}</span></td><td>${r.score>=20?`<button class="btn" type="button" data-n="${r.n.id}" ${DONE[r.n.id]?"disabled":""}>${DONE[r.n.id]?"Assigned":"Assign to supervisor"}</button>`:""}</td></tr>`}).join("")}</tbody></table>`;
+  $("#newhires").querySelectorAll("button[data-n]").forEach(b=>b.addEventListener("click",()=>{DONE[b.dataset.n]=true;drawNew()}));
+  const top=rows.filter(r=>r.score>=40).map(r=>r.n.id);
+  $("#newnote").textContent=top.join(" and ")+" are getting well under the hours they asked for. The quickest support is offering them the open visits on the first tab, which also fills the schedule.";
+}
+/* value */
+function drawValue(){
+  const h=+$("#hrs").value,m=+$("#miss").value/100,r=+$("#rec").value/100,mg=+$("#rate").value,n=+$("#hires").value,s=+$("#saves").value/100,rc=+$("#rcost").value;
+  $("#hrsO").textContent=(h/1000)+"K";$("#missO").textContent=(m*100).toFixed(1)+"%";$("#recO").textContent=Math.round(r*100)+"%";$("#rateO").textContent="$"+mg.toFixed(1);$("#hiresO").textContent=n.toLocaleString("en-US");$("#savesO").textContent=Math.round(s*100)+"%";$("#rcostO").textContent="$"+rc.toLocaleString("en-US");
+  const kept=h*m*r*52, margin=kept*mg, exits=n*s, rsave=exits*rc;
+  $("#math").textContent=`Authorized hours a week     ${h.toLocaleString("en-US")}\n× missed today              ${(m*100).toFixed(1)}%\n× recovered                 ${Math.round(r*100)}%\n× 52 weeks                  = ${Math.round(kept).toLocaleString("en-US")} hours kept\n× margin per hour           = $${(margin/1e6).toFixed(2)}M\n\nNew caregivers a year       ${n.toLocaleString("en-US")}\n× early exits avoided       ${Math.round(s*100)}% = ${Math.round(exits).toLocaleString("en-US")} caregivers\n× replacement cost          = $${(rsave/1e6).toFixed(2)}M\n\nTotal                       $${((margin+rsave)/1e6).toFixed(2)}M a year`;
+}
+["hrs","miss","rec","rate","hires","saves","rcost"].forEach(id=>$("#"+id).addEventListener("input",drawValue));
+const TABS=["shifts","new","value","guard"];
+function showTab(t){TABS.forEach(x=>{$("#p-"+x).hidden=x!==t;$("#t-"+x).setAttribute("aria-selected",x===t)})}
+TABS.forEach(t=>$("#t-"+t).addEventListener("click",()=>showTab(t)));
+drawKpis();drawFilters();drawShifts();drawDetail();drawNew();drawValue();
+})();
+</script>
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>

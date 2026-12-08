@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vistria - Policy Exposure Watch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: a policy desk. Summary tiles, then the rules on watch beside the selected rule's exposure, then the
+   portfolio view (net range by company, and where revenue comes from), then the intake form for a new rule. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --warn:#7a4f00; --warn-bg:#fdf1d3; --good:#006300; --good-bg:#e3f3e1; --crit:#a3231c; --crit-bg:#fbe3e0;
+  --gain:#2a78d6; --loss:#e34948; --h1:#e3eefc; --h2:#b7d3f6; --h3:#6da7ec; --h4:#256abf; --h4-ink:#fff; --axis:#c3c2b7;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --warn:#f0b948; --warn-bg:#33270b; --good:#4cc94c; --good-bg:#12301a; --crit:#f08a85; --crit-bg:#40201e;
+  --gain:#3987e5; --loss:#e66767; --h1:#14263d; --h2:#184f95; --h3:#256abf; --h4:#6da7ec; --h4-ink:#0d0d0d; --axis:#383835; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --warn:#f0b948; --warn-bg:#33270b; --good:#4cc94c; --good-bg:#12301a; --crit:#f08a85; --crit-bg:#40201e;
+  --gain:#3987e5; --loss:#e66767; --h1:#14263d; --h2:#184f95; --h3:#256abf; --h4:#6da7ec; --h4-ink:#0d0d0d; --axis:#383835; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0;padding:0 16px 56px}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.15;font-weight:700} h2{font-size:19px;line-height:1.25;font-weight:700} h3{font-size:15px;font-weight:600}
+p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{padding:28px 0 18px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line)}
+header p{margin-top:6px;color:var(--ink2);max-width:70ch;font-size:14px}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.meta{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.q{font-family:var(--f-head);font-size:17px;font-weight:600;color:var(--ink2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px clamp(14px,2.5vw,22px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.sub{font-size:13px;color:var(--ink2);max-width:78ch}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.headrow{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ctl > span{letter-spacing:.06em;text-transform:uppercase;font-weight:500;font-size:11px}
+select,input[type=text],input[type=number],input[type=date],textarea{font:500 14px var(--f-body);color:var(--ink);background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:6px 8px;min-height:36px;max-width:100%}
+textarea{width:100%;min-height:120px;font:13px/1.5 var(--f-body);resize:vertical}
+input[type=number]{width:90px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.tile .lb{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tile .big{font-family:var(--f-head);font-size:24px;font-weight:700;line-height:1.2}
+.tile .nt{font-size:12.5px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.rules{display:flex;flex-direction:column;gap:6px;max-height:720px;overflow-y:auto;padding:2px}
+.rule{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;color:var(--ink);font:500 14px/1.35 var(--f-body)}
+.rule:hover{border-color:var(--line2)}
+.rule[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.rule small{font-weight:400;font-size:12.5px;color:var(--ink2)}
+.rule .rng{font:500 12.5px var(--f-mono);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.pill.good{background:var(--good-bg);border-color:transparent;color:var(--good)}
+.pill.info{background:var(--accent-soft);border-color:transparent;color:var(--ink)}
+.pill.warnp{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.pill.crit{background:var(--crit-bg);border-color:transparent;color:var(--crit)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.kv div{display:flex;flex-direction:column;border-left:3px solid var(--line2);padding-left:10px}
+.kv span{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kv b{font:600 17px var(--f-head)}
+.note{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;background:var(--raised)}
+.note .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:2px}
+.note.watch{background:var(--warn-bg);border-color:transparent} .note.watch .lbl{color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+svg text{font-family:var(--f-body);fill:var(--ink2);font-size:12px}
+svg .nm{fill:var(--ink);font-weight:500;font-size:13px}
+svg .ax{fill:var(--muted);font-size:10.5px}
+svg .hit{cursor:pointer}
+.heat{border-collapse:separate;border-spacing:3px;min-width:860px;font-size:12.5px}
+.heat th{border:0;padding:2px 3px;text-transform:none;letter-spacing:0;font-size:11.5px;line-height:1.2;text-align:center;font-weight:500;color:var(--ink2)}
+.heat th.rowh{text-align:left;font-size:13px;color:var(--ink);white-space:nowrap;padding-right:8px}
+.heat th.sec{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:8px}
+.heat td{border:0;padding:0;text-align:center;height:30px;border-radius:5px;font:500 12px var(--f-mono);color:var(--ink)}
+.heat td.h1{background:var(--h1)} .heat td.h2{background:var(--h2)} .heat td.h3{background:var(--h3)} .heat td.h4{background:var(--h4);color:var(--h4-ink)}
+.heat td.z{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 14px;font:600 14px var(--f-body);min-height:38px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)} .btn[disabled]{opacity:.55;cursor:default}
+.btn.ghost{background:none;color:var(--ink2);border:1px solid var(--line2);font-weight:500}
+.btn.ghost:hover{border-color:var(--ink2);color:var(--ink);filter:none}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;align-items:end}
+.form .wide{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--ink)}
+.checks label{display:inline-flex;align-items:center;gap:5px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.draft{white-space:pre-wrap;font-size:14.5px;line-height:1.6;max-width:74ch;min-height:1.6em}
+.err{color:var(--crit);font-size:13px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;max-width:80ch;font-size:14px}
+.halves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+footer{color:var(--muted);font-size:12px}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)} h1{font-size:24px} .rules{max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Vistria &middot; AI and data prototypes</div>
+    <h1>Policy Exposure Watch</h1>
+    <p>Maps each proposed or final rule to the portfolio companies it reaches, by funding source, state and service line, and sizes the revenue and EBITDA at stake so the sector head knows what to act on first.</p>
+  </div>
+  <div class="meta">Prepared by JD Elder &middot; Nov 2026 &middot; synthetic data</div>
+</header>
+
+<p class="q">Which rule changes reach which companies, how much EBITDA is at stake, and what is due this month?</p>
+
+<section class="tiles" id="tiles" aria-label="Summary"></section>
+
+<div class="two">
+  <section class="card">
+    <div class="headrow"><h2>Rules on watch</h2>
+      <div class="row"><label class="ctl" for="fsec"><span>Sector</span><select id="fsec"><option value="">All sectors</option><option>Healthcare</option><option>Knowledge and learning</option><option>Financial services</option></select></label>
+      <label class="ctl" for="fsort"><span>Order</span><select id="fsort"><option value="date">Soonest date</option><option value="down">Largest downside</option></select></label></div></div>
+    <div class="rules" id="rules"></div>
+  </section>
+  <section class="card" id="detail" aria-live="polite"></section>
+</div>
+
+<section class="card">
+  <div class="headrow"><h2>Net effect by company, all rules on watch</h2><span class="sub">Low case to high case. Select a company to list its rules.</span></div>
+  <div class="legend"><span><span class="sw" style="background:var(--loss)"></span>EBITDA at risk</span><span><span class="sw" style="background:var(--gain)"></span>EBITDA upside</span></div>
+  <div class="scroll"><div id="chart" style="min-width:640px"></div></div>
+  <div id="cotable"></div>
+</section>
+
+<section class="card">
+  <h2>Where revenue comes from</h2>
+  <p class="sub">Share of each company's revenue by funding source. A rule can only reach a company through a source it depends on, so this grid is what every match is checked against.</p>
+  <div class="scroll"><table class="heat" id="heat"></table></div>
+</section>
+
+<section class="card">
+  <div class="headrow"><h2>Add a rule</h2><div class="row"><button type="button" class="btn" id="readbtn" hidden>Read the notice with Claude</button><button type="button" class="btn ghost" id="exbtn">Fill in the example by hand</button></div></div>
+  <p class="sub" id="readsub">Paste the notice. Claude reads it and fills in who it reaches; a person confirms every field, and the page does the sizing. A change the notice does not state is left blank for you to estimate.</p>
+  <label class="sub" for="notice">Notice text</label>
+  <textarea id="notice" spellcheck="false"></textarea>
+  <div class="form">
+    <label class="ctl wide" for="f-title"><span>Short title</span><input type="text" id="f-title"></label>
+    <label class="ctl" for="f-agency"><span>Agency</span><input type="text" id="f-agency"></label>
+    <label class="ctl" for="f-status"><span>Status</span><select id="f-status"><option>Proposed</option><option>Final</option></select></label>
+    <label class="ctl" for="f-dl"><span>Next dated step</span><select id="f-dl"><option>Comments close</option><option>Takes effect</option><option>Hearings begin</option></select></label>
+    <label class="ctl" for="f-date"><span>Date</span><input type="date" id="f-date"></label>
+    <label class="ctl" for="f-states"><span>States (blank for nationwide)</span><input type="text" id="f-states" placeholder="IN, OH"></label>
+    <label class="ctl" for="f-svc"><span>Service line</span><select id="f-svc"></select></label>
+    <label class="ctl" for="f-lo"><span>Revenue change, low %</span><input type="number" id="f-lo" step="0.5"></label>
+    <label class="ctl" for="f-hi"><span>Revenue change, high %</span><input type="number" id="f-hi" step="0.5"></label>
+    <label class="ctl" for="f-cost"><span>Compliance cost %</span><input type="number" id="f-cost" step="0.1" value="0"></label>
+    <label class="ctl" for="f-flow"><span>Share reaching EBITDA %</span><input type="number" id="f-flow" step="5" value="80"></label>
+    <div class="ctl wide"><span id="lb-src">Funding sources it acts on</span><div class="checks" id="f-src" role="group" aria-labelledby="lb-src"></div></div>
+    <label class="ctl wide" for="f-sum"><span>One-line summary</span><input type="text" id="f-sum"></label>
+  </div>
+  <div class="row"><button type="button" class="btn" id="addbtn">Add to the watch</button><span class="err" id="adderr" role="alert"></span></div>
+</section>
+
+<section class="card">
+  <div class="headrow"><h2>Brief for the sector head</h2><div class="row"><button type="button" class="btn" id="draftbtn" hidden>Draft with Claude</button><button type="button" class="btn ghost" id="copydraft" hidden>Copy</button></div></div>
+  <p class="sub" id="draftsub">Claude writes a short brief on the selected rule from the figures above. It does no arithmetic of its own, and nothing is sent to anyone.</p>
+  <div class="draft" id="draft"></div>
+</section>
+
+<section class="card">
+  <h2>How the numbers are computed</h2>
+  <ul class="plain">
+    <li><b>Match.</b> A rule reaches a company only if the company earns revenue from a funding source the rule acts on, operates in a state it covers, and runs the service line it names.</li>
+    <li><b>Affected revenue.</b> Company revenue times the share from those funding sources times the share in those states.</li>
+    <li><b>EBITDA effect.</b> Affected revenue times the rule's revenue change, times the share of that change that reaches EBITDA, less any new compliance cost. The low and high cases come from the rule's own range.</li>
+    <li><b>Net by company.</b> The sum across every rule on watch. Ranges are added as they stand, which assumes the rules move together; treat the totals as the outer bounds.</li>
+  </ul>
+  <div class="halves">
+    <div class="note"><span class="lbl">With real data</span>Revenue by payer, program and state from each company's reporting package; rules from the federal and state registers and budget documents; ranges set by the policy team and the sector heads. The match and the arithmetic would stay in code.</div>
+    <div class="note watch"><span class="lbl">Watch</span>The rules, dates and ranges here are invented examples, not real proposals. A range is a judgment about an uncertain outcome, and a rule's effect on volume or competitors is not modelled. Rules you add stay on this page only until you reload.</div>
+  </div>
+</section>
+
+<footer>All tools run on synthetic data. Companies, rules, agencies' actions and dates are invented to show the workflow, as of November 10, 2026.</footer>
+</div>
+
+<script>
+/* Core data and calculations for the Policy Exposure Watch. No DOM access: every figure on the page comes from here.
+   All companies, rules, dates and figures are invented. Dollar figures are $ millions. */
+(function(root){
+"use strict";
+const AS_OF="2026-11-10";
+const SRC={MCR:"Medicare",MCD:"Medicaid",COM:"Commercial insurance",K12:"State and local K-12 budgets",IDEA:"Federal special education funds",
+  T4:"Federal student aid",WIOA:"Workforce grants",ERISA:"Employer plan fees",INS:"Insurance commissions",ADV:"Advisory fees",PRIV:"Private pay"};
+const SHORT={MCR:"Medicare",MCD:"Medicaid",COM:"Commercial",K12:"K-12 budgets",IDEA:"Special ed funds",T4:"Student aid",WIOA:"Workforce grants",ERISA:"Plan fees",INS:"Commissions",ADV:"Advisory fees",PRIV:"Private pay"};
+const PUBLIC=["MCR","MCD","K12","IDEA","T4","WIOA"];
+const COS=[
+ {id:"aspen",n:"Aspen",biz:"Multi-site outpatient clinics",sec:"Healthcare",svc:"outpatient clinics",rev:140,ebitda:19.6,src:{MCR:.30,MCD:.25,COM:.40,PRIV:.05},st:{IL:.40,TX:.35,FL:.25}},
+ {id:"birch",n:"Birch",biz:"Home-based care",sec:"Healthcare",svc:"home care",rev:110,ebitda:12.6,src:{MCD:.70,MCR:.10,PRIV:.20},st:{IL:.35,PA:.25,IN:.20,MO:.20}},
+ {id:"cypress",n:"Cypress",biz:"Hospice",sec:"Healthcare",svc:"hospice",rev:78,ebitda:12.9,src:{MCR:.88,MCD:.07,COM:.05},st:{TX:.50,FL:.30,GA:.20}},
+ {id:"ivy",n:"Ivy",biz:"Behavioral health",sec:"Healthcare",svc:"behavioral health",rev:55,ebitda:7.2,src:{MCD:.55,COM:.35,PRIV:.10},st:{PA:.40,OH:.35,IN:.25}},
+ {id:"dogwood",n:"Dogwood",biz:"K-12 staffing",sec:"Knowledge and learning",svc:"K-12 staffing",rev:190,ebitda:14.2,src:{K12:.92,IDEA:.08},st:{TX:.30,CA:.25,IL:.20,NJ:.25}},
+ {id:"elm",n:"Elm",biz:"Special education services",sec:"Knowledge and learning",svc:"special education",rev:150,ebitda:21.6,src:{K12:.45,IDEA:.35,MCD:.20},st:{CA:.40,NY:.30,IL:.30}},
+ {id:"juniper",n:"Juniper",biz:"Workforce training",sec:"Knowledge and learning",svc:"workforce training",rev:80,ebitda:11.7,src:{T4:.45,WIOA:.40,PRIV:.15},st:{TX:.50,OH:.30,MI:.20}},
+ {id:"fir",n:"Fir",biz:"Benefits administration",sec:"Financial services",svc:"benefits administration",rev:60,ebitda:10.2,src:{ERISA:1},st:{US:1}},
+ {id:"ginkgo",n:"Ginkgo",biz:"Small business insurance services",sec:"Financial services",svc:"insurance services",rev:40,ebitda:6.0,src:{INS:1},st:{TX:.40,FL:.35,GA:.25}},
+ {id:"hawthorn",n:"Hawthorn",biz:"Wealth management",sec:"Financial services",svc:"wealth management",rev:70,ebitda:18.2,src:{ADV:1},st:{US:1}}
+];
+const SVCS=COS.map(c=>c.svc);
+/* lo / hi: change in affected revenue. cost: new compliance cost as a share of affected revenue. flow: share of a revenue change that reaches EBITDA. */
+const RULES=[
+ {id:"r1",n:"Medicaid home care rate rebase",agency:"State Medicaid agencies, Illinois and Pennsylvania",level:"State",sec:"Healthcare",status:"Proposed",dl:"Comments close",date:"2026-12-12",
+  src:["MCD"],states:["IL","PA"],svc:["home care"],lo:-.04,hi:-.02,cost:0,flow:.85,owner:"Healthcare sector head, with the policy lead",
+  sum:"Both states propose to rebase hourly rates for personal care delivered at home. The drafts cut rates by two to four percent and tie future increases to a wage pass-through.",act:"File comments through the state associations and put the low case in the 2027 budget."},
+ {id:"r2",n:"Hospice payment update and cap change",agency:"Federal Medicare agency",level:"Federal",sec:"Healthcare",status:"Final",dl:"Takes effect",date:"2027-01-01",
+  src:["MCR"],states:null,svc:["hospice"],lo:-.01,hi:.024,cost:.002,flow:.9,owner:"Healthcare sector head",
+  sum:"The annual update raises daily rates, while a tighter aggregate cap claws back payments for programs with long average stays. The net effect depends on length-of-stay mix.",act:"Model the cap by program and bring the result to the next board meeting."},
+ {id:"r3",n:"Behavioral health parity enforcement",agency:"Federal labor, health and treasury departments",level:"Federal",sec:"Healthcare",status:"Final",dl:"Takes effect",date:"2027-01-01",
+  src:["COM"],states:null,svc:["behavioral health"],lo:.01,hi:.04,cost:.003,flow:.8,owner:"Healthcare sector head",
+  sum:"Health plans must show that limits on behavioral health coverage are no stricter than for medical care. Providers expect fewer denials and better commercial rates.",act:"Renegotiate the two largest commercial contracts once the rule is in force."},
+ {id:"r4",n:"Medicaid outpatient behavioral health rate increase",agency:"State Medicaid agency, Ohio",level:"State",sec:"Healthcare",status:"Proposed",dl:"Comments close",date:"2026-12-20",
+  src:["MCD"],states:["OH"],svc:["behavioral health"],lo:.03,hi:.06,cost:0,flow:.7,owner:"Healthcare sector head, with the policy lead",
+  sum:"Ohio proposes to raise outpatient behavioral health rates by three to six percent to widen access, funded in the next biennial budget.",act:"Support the proposal in comments; hold the increase out of the budget until it is final."},
+ {id:"r5",n:"State K-12 budgets: contracted staffing lines",agency:"Legislatures, California and Texas",level:"State",sec:"Knowledge and learning",status:"Proposed",dl:"Hearings begin",date:"2027-01-15",
+  src:["K12"],states:["CA","TX"],svc:["K-12 staffing"],lo:-.06,hi:-.02,cost:0,flow:.35,owner:"Knowledge and learning sector head",
+  sum:"Draft budgets in both states trim district allocations for contracted staff as pandemic-era funds run out. District demand for substitutes falls with them.",act:"Stress-test district renewals in both states and shift recruiting spend to growth states."},
+ {id:"r6",n:"Federal special education funding reauthorization",agency:"Congress, education committees",level:"Federal",sec:"Knowledge and learning",status:"Proposed",dl:"Committee vote",date:"2027-02-10",
+  src:["IDEA"],states:null,svc:null,lo:0,hi:.05,cost:0,flow:.5,owner:"Knowledge and learning sector head, with the policy lead",
+  sum:"The draft bill lifts the federal share of special education costs. Passage is uncertain, so the low case is no change.",act:"Track the committee vote; no budget change until passage."},
+ {id:"r7",n:"Short-term training eligibility for federal student aid",agency:"Federal education department",level:"Federal",sec:"Knowledge and learning",status:"Final",dl:"Takes effect",date:"2027-07-01",
+  src:["T4"],states:null,svc:["workforce training"],lo:.05,hi:.12,cost:.01,flow:.6,owner:"Knowledge and learning sector head",
+  sum:"Programs as short as eight weeks become eligible for federal aid if they pass completion and earnings tests. Eligible enrollment rises; reporting duties rise with it.",act:"Confirm which programs pass the earnings test before adding capacity."},
+ {id:"r8",n:"Retirement advice fiduciary standard",agency:"Federal labor department",level:"Federal",sec:"Financial services",status:"Proposed",dl:"Comments close",date:"2026-12-05",
+  src:["ADV"],states:null,svc:null,lo:-.02,hi:0,cost:.01,flow:.9,owner:"Financial services co-heads",
+  sum:"Advice on rolling a workplace plan into an individual account would fall under a fiduciary standard. Rollover revenue comes under pressure and documentation costs rise.",act:"Comment through the industry association and size rollover revenue by advisor."},
+ {id:"r9",n:"Insurance commission disclosure rule",agency:"State insurance regulator, Florida",level:"State",sec:"Financial services",status:"Final",dl:"Takes effect",date:"2027-03-01",
+  src:["INS"],states:["FL"],svc:null,lo:-.03,hi:-.01,cost:.005,flow:.9,owner:"Financial services co-heads",
+  sum:"Agents must disclose commission rates on small commercial policies at quote. Carriers expect pressure on commission levels in the first renewal cycle.",act:"Update quote documents for Florida and review carrier agreements before March."},
+ {id:"r10",n:"Medicare physician fee schedule update",agency:"Federal Medicare agency",level:"Federal",sec:"Healthcare",status:"Final",dl:"Takes effect",date:"2027-01-01",
+  src:["MCR"],states:null,svc:["outpatient clinics"],lo:-.03,hi:-.02,cost:0,flow:.9,owner:"Healthcare sector head",
+  sum:"The conversion factor falls again for 2027. Congress has softened past cuts late in the year, which is the high case.",act:"Budget the low case; revisit if Congress acts in December."},
+ {id:"r11",n:"Health plan fee disclosure rule",agency:"Federal labor department",level:"Federal",sec:"Financial services",status:"Proposed",dl:"Comments close",date:"2027-01-20",
+  src:["ERISA"],states:null,svc:null,lo:-.01,hi:0,cost:.008,flow:.9,owner:"Financial services co-heads",
+  sum:"Administrators would itemize every fee charged to employer health and benefit plans. Bundled fees become easier for employers to compare.",act:"Inventory bundled fees and estimate which employers would re-bid."}
+];
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const days=d=>Math.round((Date.parse(d+"T00:00:00Z")-Date.parse(AS_OF+"T00:00:00Z"))/864e5);
+/* One rule against one company. Returns null when the rule does not reach the company. */
+function exposure(rule,co){
+  if(rule.svc&&rule.svc.length&&!rule.svc.includes(co.svc))return null;
+  const srcShare=sum(rule.src,s=>co.src[s]||0); if(srcShare<=0)return null;
+  const stShare=rule.states&&rule.states.length?sum(rule.states,s=>co.st[s]||0):1; if(stShare<=0)return null;
+  const affected=co.rev*srcShare*stShare;
+  const lo=affected*(rule.lo*rule.flow-rule.cost), hi=affected*(rule.hi*rule.flow-rule.cost);
+  return {co,rule,srcShare,stShare,affected,lo,hi,mid:(lo+hi)/2,pctLo:lo/co.ebitda,pctHi:hi/co.ebitda,
+    states:rule.states&&rule.states.length?rule.states.filter(s=>co.st[s]):[]};
+}
+function byRule(rule,cos){const rows=(cos||COS).map(c=>exposure(rule,c)).filter(Boolean).sort((a,b)=>a.lo-b.lo);
+  return {rule,rows,lo:sum(rows,r=>r.lo),hi:sum(rows,r=>r.hi),affected:sum(rows,r=>r.affected),days:days(rule.date)}}
+function byCompany(co,rules){const rows=rules.map(r=>exposure(r,co)).filter(Boolean).sort((a,b)=>a.lo-b.lo);
+  return {co,rows,lo:sum(rows,r=>r.lo),hi:sum(rows,r=>r.hi),pctLo:sum(rows,r=>r.lo)/co.ebitda,pctHi:sum(rows,r=>r.hi)/co.ebitda,
+    publicShare:sum(PUBLIC,s=>co.src[s]||0)}}
+function portfolio(rules){
+  const R=rules.map(r=>byRule(r)), Cs=COS.map(c=>byCompany(c,rules));
+  const soon=R.filter(x=>x.days>=0&&x.days<=45);
+  const worst=Cs.slice().sort((a,b)=>a.pctLo-b.pctLo)[0];
+  return {R,Cs,lo:sum(R,x=>x.lo),hi:sum(R,x=>x.hi),soon,exposed:Cs.filter(c=>c.rows.length).length,worst,
+    ebitda:sum(COS,c=>c.ebitda),publicRev:sum(COS,c=>c.rev*sum(PUBLIC,s=>c.src[s]||0)),rev:sum(COS,c=>c.rev)};
+}
+root.PW={AS_OF,SRC,SHORT,PUBLIC,COS,SVCS,RULES,days,exposure,byRule,byCompany,portfolio};
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+(function(){
+"use strict";
+const P=window.PW, $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={rules:P.RULES.slice(),sel:"r8",co:"dogwood",sec:"",sort:"date",n:0};
+const r1=n=>Math.round(Math.abs(n)*10+1e-6)/10;
+const m=n=>"$"+r1(n).toFixed(1)+"M";
+const sg=n=>(r1(n)===0?"":n<0?"−":"+")+"$"+r1(n).toFixed(1)+"M";
+const pc=n=>(Math.round(Math.abs(n)*100)===0?"":n<0?"−":"+")+Math.round(Math.abs(n)*100)+"%";
+const pct=n=>Math.round(n*100)+"%";
+const p1=n=>{const v=Math.round(Math.abs(n)*1000)/10;return (v===0?"":n<0?"−":"+")+v+"%"};
+const rng=(a,b)=>sg(a)+" to "+sg(b);
+const dt=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const dleft=n=>n<0?"passed":n===0?"today":n+" days";
+const pill=(c,t)=>`<span class="pill ${c}">${esc(t)}</span>`;
+const stPill=r=>pill(r.status==="Final"?"info":"warnp",r.status);
+const rule=()=>st.rules.find(r=>r.id===st.sel)||st.rules[0];
+
+function tiles(){
+  const pf=P.portfolio(st.rules),next=pf.R.filter(x=>x.days>=0).sort((a,b)=>a.days-b.days)[0];
+  $("#tiles").innerHTML=[
+   ["Rules on watch",st.rules.length,st.rules.filter(r=>r.status==="Proposed").length+" proposed, "+st.rules.filter(r=>r.status==="Final").length+" final"],
+   ["Dated within 45 days",pf.soon.length,next?"Next: "+next.rule.n+", "+dt(next.rule.date):"Nothing dated ahead"],
+   ["EBITDA at stake",rng(pf.lo,pf.hi),"All rules at their low or high case, against "+m(pf.ebitda)+" of portfolio EBITDA"],
+   ["Most exposed company",pf.worst.co.n,pc(pf.worst.pctLo)+" of its EBITDA in the low case"],
+   ["Revenue from public programs",pct(pf.publicRev/pf.rev),m(pf.publicRev)+" of "+m(pf.rev)+" across "+P.COS.length+" companies"]
+  ].map(x=>`<div class="tile"><span class="lb">${x[0]}</span><span class="big">${esc(String(x[1]))}</span><span class="nt">${esc(x[2])}</span></div>`).join("");
+}
+function rules(){
+  let R=st.rules.filter(r=>!st.sec||r.sec===st.sec).map(r=>P.byRule(r));
+  R.sort(st.sort==="down"?(a,b)=>a.lo-b.lo:(a,b)=>(a.days<0)-(b.days<0)||a.days-b.days);
+  $("#rules").innerHTML=R.length?R.map(x=>{const r=x.rule;
+    return `<button type="button" class="rule" data-rule="${esc(r.id)}" aria-pressed="${r.id===st.sel}"><span>${esc(r.n)}</span><span class="row">${stPill(r)}${pill("",r.level)}${x.days>=0&&x.days<=45?pill("crit","! "+dleft(x.days)):""}</span><small>${esc(r.dl)} ${dt(r.date)}. ${x.rows.length?esc(x.rows.map(e=>e.co.n).join(", ")):"No company reached"}</small><span class="rng">${x.rows.length?rng(x.lo,x.hi):"No exposure"}</span></button>`}).join(""):'<p class="sub">No rules on watch for this sector.</p>';
+}
+function detail(){
+  const r=rule(),x=P.byRule(r),srcN=r.src.map(s=>P.SRC[s]).join(", ");
+  const scope=(r.states&&r.states.length?r.states.join(", "):"Nationwide")+(r.svc&&r.svc.length?"; "+r.svc.join(", ")+" only":"");
+  const body=x.rows.length?`<div class="scroll"><table><thead><tr><th>Company</th><th>How the rule reaches it</th><th class="num">Affected revenue</th><th class="num">EBITDA, low to high</th><th class="num">Share of EBITDA</th></tr></thead><tbody>
+   ${x.rows.map(e=>`<tr><td><b>${esc(e.co.n)}</b><br><span class="sub">${esc(e.co.biz)}</span></td><td>${pct(e.srcShare)} of revenue from these sources${e.states.length?", "+pct(e.stShare)+" of it in "+esc(e.states.join(", ")):""}</td><td class="num">${m(e.affected)}</td><td class="num">${rng(e.lo,e.hi)}</td><td class="num">${pc(e.pctLo)||"0%"} to ${pc(e.pctHi)||"0%"}</td></tr>`).join("")}
+   ${x.rows.length>1?`<tr class="tot"><td colspan="2">Total</td><td class="num">${m(x.affected)}</td><td class="num">${rng(x.lo,x.hi)}</td><td></td></tr>`:""}</tbody></table></div>`
+   :`<div class="note"><span class="lbl">No exposure</span>No company earns revenue from ${esc(srcN)} in the states and service line this rule covers.</div>`;
+  $("#detail").innerHTML=`<div class="headrow"><h2>${esc(r.n)}</h2><div class="row">${stPill(r)}${pill("",r.level)}</div></div>
+   <p class="sub">${esc(r.agency)}. ${esc(r.sum)}</p>
+   <div class="kv"><div><span>${esc(r.dl)}</span><b>${dt(r.date)}</b><span style="text-transform:none;letter-spacing:0">${dleft(x.days)}</span></div><div><span>Affected revenue</span><b>${m(x.affected)}</b></div><div><span>EBITDA at stake</span><b>${x.rows.length?rng(x.lo,x.hi):"None"}</b></div><div><span>Companies reached</span><b>${x.rows.length} of ${P.COS.length}</b></div></div>
+   <p class="sub"><b>Acts on:</b> ${esc(srcN)}. <b>Scope:</b> ${esc(scope)}. <b>Assumed:</b> revenue change ${p1(r.lo)} to ${p1(r.hi)}, ${pct(r.flow)} of it reaching EBITDA, compliance cost ${(r.cost*100).toFixed(1)}% of affected revenue.</p>
+   ${body}
+   <div class="halves"><div class="note"><span class="lbl">Next step</span>${esc(r.act)}</div><div class="note"><span class="lbl">Owner</span>${esc(r.owner)}</div></div>
+   <div class="row"><button type="button" class="btn ghost" id="copyexp">Copy exposure as CSV</button><span class="sub" id="copymsg" role="status"></span></div>`;
+}
+function chart(){
+  const Cs=P.COS.map(c=>P.byCompany(c,st.rules)).sort((a,b)=>a.lo-b.lo);
+  const W=900,rowH=30,L=150,R=250,T=8,B=26,H=T+B+rowH*Cs.length,pw=W-L-R;
+  const mx=Math.max(1,...Cs.map(c=>Math.max(Math.abs(c.lo),Math.abs(c.hi)))),step=mx>4?2:1,lim=Math.ceil(mx/step)*step;
+  const x=v=>L+pw/2+(v/lim)*(pw/2);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net EBITDA effect of all rules on watch, low to high case, by company" style="width:100%;height:auto;display:block">`;
+  for(let v=-lim;v<=lim;v+=step)s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="var(--${v===0?"axis":"line"})" stroke-width="${v===0?1.5:1}"/><text class="ax" x="${x(v)}" y="${H-8}" text-anchor="middle">${v===0?"$0":(v<0?"−":"+")+"$"+Math.abs(v)+"M"}</text>`;
+  Cs.forEach((c,i)=>{const y=T+i*rowH,cy=y+rowH/2,on=c.co.id===st.co;
+    if(on)s+=`<rect x="0" y="${y+1}" width="${W}" height="${rowH-2}" rx="5" fill="var(--accent-soft)"/>`;
+    s+=`<text class="nm" x="8" y="${cy+4}">${esc(c.co.n)}</text>`;
+    if(c.lo<0)s+=`<rect x="${x(c.lo)}" y="${cy-6}" width="${Math.max(2,x(Math.min(c.hi,0))-x(c.lo))}" height="12" rx="3" fill="var(--loss)"/>`;
+    if(c.hi>0)s+=`<rect x="${x(Math.max(c.lo,0))}" y="${cy-6}" width="${Math.max(2,x(c.hi)-x(Math.max(c.lo,0)))}" height="12" rx="3" fill="var(--gain)"/>`;
+    if(!c.rows.length)s+=`<text class="ax" x="${x(0)+6}" y="${cy+4}">no rule reaches it</text>`;
+    s+=`<text x="${W-R+14}" y="${cy+4}">${c.rows.length?rng(c.lo,c.hi)+"  ("+(pc(c.pctLo)||"0%")+" to "+(pc(c.pctHi)||"0%")+")":""}</text>`;
+    s+=`<rect class="hit" tabindex="0" role="button" aria-label="${esc(c.co.n)}: ${c.rows.length?rng(c.lo,c.hi):"no exposure"}" data-co="${c.co.id}" x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"><title>${esc(c.co.n)}: ${c.rows.length?rng(c.lo,c.hi):"no exposure"}</title></rect>`});
+  $("#chart").innerHTML=s+"</svg>";
+  const c=P.byCompany(P.COS.find(k=>k.id===st.co),st.rules);
+  $("#cotable").innerHTML=`<h3>${esc(c.co.n)}: ${esc(c.co.biz)}</h3><p class="sub" style="margin:2px 0 8px">Revenue ${m(c.co.rev)}, EBITDA ${m(c.co.ebitda)}, ${pct(c.publicShare)} of revenue from public programs.</p>`+
+   (c.rows.length?`<div class="scroll"><table><thead><tr><th>Rule</th><th>Status</th><th>Next dated step</th><th class="num">Affected revenue</th><th class="num">EBITDA, low to high</th></tr></thead><tbody>${c.rows.map(e=>`<tr><td><button type="button" class="btn ghost" style="min-height:0;padding:2px 8px;font-size:13.5px;text-align:left" data-rule="${esc(e.rule.id)}">${esc(e.rule.n)}</button></td><td>${stPill(e.rule)}</td><td>${esc(e.rule.dl)} ${dt(e.rule.date)}</td><td class="num">${m(e.affected)}</td><td class="num">${rng(e.lo,e.hi)}</td></tr>`).join("")}<tr class="tot"><td colspan="4">Net, all rules</td><td class="num">${rng(c.lo,c.hi)}</td></tr></tbody></table></div>`:'<p class="sub">No rule on watch reaches this company.</p>');
+}
+function heat(){
+  const used=Object.keys(P.SRC).filter(s=>P.COS.some(c=>c.src[s]));
+  let h="<thead><tr><th></th>"+used.map(s=>`<th scope="col" title="${esc(P.SRC[s])}">${esc(P.SHORT[s])}</th>`).join("")+"</tr></thead><tbody>",sec="";
+  P.COS.forEach(c=>{if(c.sec!==sec){sec=c.sec;h+=`<tr><th class="sec" colspan="${used.length+1}">${esc(sec)}</th></tr>`}
+    h+=`<tr><th scope="row" class="rowh">${esc(c.n)}</th>`+used.map(s=>{const v=c.src[s]||0;return v?`<td class="${v>=.7?"h4":v>=.4?"h3":v>=.1?"h2":"h1"}">${pct(v)}</td>`:'<td class="z">&middot;</td>'}).join("")+"</tr>"});
+  $("#heat").innerHTML=h+"</tbody>";
+}
+function render(){tiles();rules();detail();chart()}
+
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-rule]");
+  if(r){st.sel=r.dataset.rule;rules();detail();$("#draft").textContent="";$("#copydraft").hidden=true;if(!r.closest("#rules"))$("#detail").scrollIntoView({block:"nearest",behavior:"smooth"});return}
+  const c=e.target.closest("[data-co]");
+  if(c){st.co=c.dataset.co;chart();return}
+  if(e.target.id==="copyexp"){const x=P.byRule(rule());
+    copy(["rule,company,share_from_sources,states,affected_revenue_musd,ebitda_low_musd,ebitda_high_musd",...x.rows.map(v=>[JSON.stringify(x.rule.n),v.co.n,v.srcShare.toFixed(2),v.states.join(" ")||"all",v.affected.toFixed(1),v.lo.toFixed(2),v.hi.toFixed(2)].join(","))].join("\n"),x.rows.length+" rows copied",$("#copymsg"))}
+});
+$("#chart").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.co){e.preventDefault();st.co=e.target.dataset.co;chart()}});
+$("#fsec").addEventListener("change",e=>{st.sec=e.target.value;rules()});
+$("#fsort").addEventListener("change",e=>{st.sort=e.target.value;rules()});
+function flash(t,el){el.textContent=t;setTimeout(()=>{if(el.textContent===t)el.textContent=""},2500)}
+function copy(text,ok,el){try{navigator.clipboard.writeText(text).then(()=>flash(ok,el),()=>flash("Copy was blocked. Select the text and copy it by hand.",el))}catch(err){flash("Copy was blocked. Select the text and copy it by hand.",el)}}
+
+/* add a rule */
+const EXAMPLE_NOTICE="NOTICE OF PROPOSED RULE (invented example)\n\nThe Indiana Medicaid agency proposes to reduce reimbursement for personal care and attendant services delivered in the home. Hourly rates would fall by 3.0 percent beginning April 1, 2027. The agency estimates that payments to home care providers will decline by between 2.5 and 3.5 percent, depending on the mix of services billed. The change does not apply to skilled home health, hospice or facility-based care.\n\nWritten comments must be received by January 8, 2027.";
+const EXAMPLE={title:"Indiana Medicaid home care rate cut",agency:"State Medicaid agency, Indiana",status:"Proposed",dl:"Comments close",date:"2027-01-08",states:"IN",svc:"home care",lo:-3.5,hi:-2.5,src:["MCD"],sum:"Indiana proposes to cut hourly rates for personal care delivered at home by about three percent from April 2027."};
+$("#notice").value=EXAMPLE_NOTICE;
+$("#f-svc").innerHTML='<option value="">Any service line</option>'+P.SVCS.map(s=>`<option>${esc(s)}</option>`).join("");
+$("#f-src").innerHTML=Object.keys(P.SRC).map(s=>`<label><input type="checkbox" id="fs-${s}" value="${s}">${esc(P.SRC[s])}</label>`).join("");
+function fill(v){
+  const set=(id,x)=>{if(x!==undefined&&x!==null&&x!=="")$("#"+id).value=x};
+  set("f-title",v.title);set("f-agency",v.agency);if(v.status==="Final"||v.status==="Proposed")$("#f-status").value=v.status;
+  if(["Comments close","Takes effect","Hearings begin"].includes(v.dl))$("#f-dl").value=v.dl;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v.date||""))$("#f-date").value=v.date;
+  $("#f-states").value=Array.isArray(v.states)?v.states.join(", "):(v.states||"");
+  $("#f-svc").value=P.SVCS.includes(v.svc)?v.svc:"";
+  $("#f-lo").value=Number.isFinite(v.lo)?v.lo:"";$("#f-hi").value=Number.isFinite(v.hi)?v.hi:"";
+  Object.keys(P.SRC).forEach(s=>{$("#fs-"+s).checked=(v.src||[]).includes(s)});
+  set("f-sum",v.sum);
+}
+$("#exbtn").addEventListener("click",()=>{$("#notice").value=EXAMPLE_NOTICE;fill(EXAMPLE);$("#adderr").textContent=""});
+$("#addbtn").addEventListener("click",()=>{
+  const num=id=>{const v=parseFloat($("#"+id).value);return Number.isFinite(v)?v:NaN};
+  const title=$("#f-title").value.trim(),src=Object.keys(P.SRC).filter(s=>$("#fs-"+s).checked),lo=num("f-lo"),hi=num("f-hi"),cost=num("f-cost"),flow=num("f-flow"),date=$("#f-date").value;
+  const states=$("#f-states").value.toUpperCase().split(/[^A-Z]+/).filter(s=>s.length===2);
+  const err=!title?"Give the rule a short title.":!src.length?"Tick at least one funding source.":Number.isNaN(lo)||Number.isNaN(hi)?"Enter a low and a high revenue change, in percent.":lo>hi?"The low case must be at or below the high case.":!date?"Enter the date of the next step.":Number.isNaN(cost)||cost<0?"Compliance cost must be zero or more.":Number.isNaN(flow)||flow<0||flow>100?"Share reaching EBITDA must be between 0 and 100.":"";
+  if(err){$("#adderr").textContent=err;return}
+  $("#adderr").textContent="";st.n++;const svc=$("#f-svc").value;
+  const r={id:"u"+st.n,n:title,agency:$("#f-agency").value.trim()||"Agency not given",level:states.length?"State":"Federal",sec:"",status:$("#f-status").value,dl:$("#f-dl").value,date,
+    src,states:states.length?states:null,svc:svc?[svc]:null,lo:lo/100,hi:hi/100,cost:cost/100,flow:flow/100,owner:"Unassigned",sum:$("#f-sum").value.trim()||"Added from a pasted notice.",act:"Assign an owner and decide whether to comment."};
+  const first=P.byRule(r).rows[0];r.sec=first?first.co.sec:"";
+  st.rules.push(r);st.sel=r.id;st.sec="";$("#fsec").value="";render();$("#detail").scrollIntoView({block:"nearest",behavior:"smooth"});
+});
+
+/* Claude reads notices and drafts briefs; it never sizes the effect */
+let sample=null;
+function claudeReady(s){sample=s;if(s){$("#draftbtn").hidden=false;$("#readbtn").hidden=false}else{$("#draftsub").textContent="Claude drafting is switched off on this hosted copy. Everything else on the page works.";$("#readsub").textContent="Reading a notice with Claude is switched off on this hosted copy. You can fill in the fields by hand, or load the worked example."}}
+(function tryClaude(n){if(window.claude&&typeof window.claude.use==="function"){window.claude.use("sample").then(claudeReady,()=>claudeReady(null))}else if(n>0){setTimeout(()=>tryClaude(n-1),400)}else claudeReady(null)})(8);
+const fail=err=>{const code=err&&err.code;return code==="not_granted"?"Claude was not allowed for this page.":code==="rate_limited"?"Claude is busy right now. Try again in a minute.":"That did not work. Try again."};
+$("#readbtn").addEventListener("click",async()=>{
+  if(!sample)return;const text=$("#notice").value.trim(),btn=$("#readbtn"),msg=$("#adderr");
+  if(!text){msg.textContent="Paste the notice text first.";return}
+  const prompt="Read this regulatory or budget notice and return JSON only, with exactly these keys:\n"+
+   "title: a short name for the rule, under eight words\nagency: the issuing body\nstatus: \"Proposed\" or \"Final\"\ndl: the next dated step, one of \"Comments close\", \"Takes effect\", \"Hearings begin\"\ndate: that step's date as YYYY-MM-DD\nstates: array of two-letter US state codes the rule covers, empty if nationwide\n"+
+   "svc: the one service line it applies to, chosen from "+JSON.stringify(P.SVCS)+", or \"\" if it is not limited to one\nsrc: array of funding source codes it acts on, chosen from "+JSON.stringify(P.SRC)+"\n"+
+   "lo and hi: the lowest and highest percent change in payment or revenue the notice itself states, as numbers (a cut is negative); null for both if the notice states no figure\nsum: one plain sentence saying what changes\n\nDo not estimate any figure the notice does not state. NOTICE:\n"+text;
+  btn.disabled=true;msg.textContent="Reading the notice...";
+  try{const v=await sample.json(prompt,{modelTier:"default"});
+    if(!v||typeof v!=="object")throw new Error("bad");
+    fill({title:v.title,agency:v.agency,status:v.status,dl:v.dl,date:v.date,states:Array.isArray(v.states)?v.states:[],svc:v.svc,lo:typeof v.lo==="number"?v.lo:NaN,hi:typeof v.hi==="number"?v.hi:NaN,src:Array.isArray(v.src)?v.src.filter(s=>P.SRC[s]):[],sum:v.sum});
+    msg.textContent=typeof v.lo==="number"?"Fields filled from the notice. Check each one, then add it.":"Fields filled. The notice states no figure, so enter your own low and high case."}
+  catch(err){msg.textContent=fail(err)}
+  finally{btn.disabled=false}
+});
+$("#draftbtn").addEventListener("click",async()=>{
+  if(!sample)return;const out=$("#draft"),btn=$("#draftbtn"),r=rule(),x=P.byRule(r);
+  const data={rule:r.n,agency:r.agency,status:r.status,next_step:r.dl+" "+dt(r.date)+" ("+dleft(x.days)+")",summary:r.sum,acts_on:r.src.map(s=>P.SRC[s]),scope:r.states&&r.states.length?r.states.join(", "):"nationwide",
+    assumed_revenue_change:p1(r.lo)+" to "+p1(r.hi),affected_revenue:m(x.affected),ebitda_at_stake:x.rows.length?rng(x.lo,x.hi):"none",
+    companies:x.rows.map(e=>({company:e.co.n,business:e.co.biz,affected_revenue:m(e.affected),ebitda_low_to_high:rng(e.lo,e.hi),share_of_company_ebitda:(pc(e.pctLo)||"0%")+" to "+(pc(e.pctHi)||"0%")})),
+    suggested_next_step:r.act,owner:r.owner};
+  const prompt="You are drafting a policy brief for a private equity sector head about one rule and the portfolio companies it reaches.\n\nRules: use only the figures in DATA and quote them as given; do not calculate, round differently or invent any number, name, date or cause. Plain text, no markdown, under 170 words. Three short paragraphs: (1) what the rule does and its next dated step; (2) which companies it reaches and the EBITDA range for each; (3) the decision needed now and who owns it. All data is invented sample data; do not mention that.\n\nDATA:\n"+JSON.stringify(data);
+  btn.disabled=true;out.textContent="Thinking...";
+  try{const res=await sample(prompt,{onText:v=>{out.textContent=v.text},modelTier:"default"});out.textContent=res.text;$("#copydraft").hidden=false}
+  catch(err){out.textContent=fail(err)}
+  finally{btn.disabled=false}
+});
+$("#copydraft").addEventListener("click",()=>copy($("#draft").textContent,"Brief copied.",$("#draftsub")));
+heat();render();
+})();
+</script>
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body>
+</html>

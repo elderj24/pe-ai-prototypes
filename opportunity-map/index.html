@@ -1,0 +1,301 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria Opportunity Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700&display=swap">
+<style>
+/* Concept: a two-axis map (readiness vs EBITDA potential) you can re-weight live, with the ranked list and use-case heatmap beside it.
+   Color: one blue ramp for tiers (ordinal), warm-gray neutrals; sector shown as a text label, not a color. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67; --axis:#898781;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --t1:#184f95; --t2:#3987e5; --t3:#86b6ef;
+  --h1:#86b6ef; --h2:#3987e5; --h3:#184f95; --hi1:#0b0b0b; --hi2:#fff; --hi3:#fff;
+  --warn:#7a4f00; --warn-bg:#fdf1d3;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --t1:#86b6ef; --t2:#3987e5; --t3:#1c5cab;
+  --h1:#184f95; --h2:#2a78d6; --h3:#86b6ef; --hi1:#f0efec; --hi2:#fff; --hi3:#0b0b0b;
+  --warn:#f0b948; --warn-bg:#33270b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --t1:#86b6ef; --t2:#3987e5; --t3:#1c5cab;
+  --h1:#184f95; --h2:#2a78d6; --h3:#86b6ef; --hi1:#f0efec; --hi2:#fff; --hi3:#0b0b0b;
+  --warn:#f0b948; --warn-bg:#33270b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px} header p{margin:6px 0 0;color:var(--ink2);max-width:72ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.row1{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.hint{font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12.5px;font-weight:500}
+.btn:hover{border-color:var(--ink2)} .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.w{margin:10px 0}
+.w .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.w .top b{font-weight:500}
+.w small{color:var(--muted);display:block;font-size:11.5px;margin-top:-1px}
+.w input{width:100%;accent-color:var(--accent);margin:2px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart{position:relative}
+.dot{cursor:pointer;stroke:var(--surface);stroke-width:2}
+.dot.sel{stroke:var(--ink);stroke-width:2.5}
+.tip{position:absolute;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:5;min-width:170px}
+.tip .t{font-weight:600;margin-bottom:3px}.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tbody tr.pick{cursor:pointer}
+tbody tr.pick:hover,tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+.tier{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.tier i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sbar{display:block;height:6px;background:var(--line);border-radius:3px;width:70px}
+.sbar i{display:block;height:6px;border-radius:3px;background:var(--accent)}
+.sub{display:block;color:var(--muted);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.hm th.c{text-align:center;white-space:normal;font-size:10.5px;line-height:1.2;vertical-align:bottom;min-width:62px}
+.hm td{padding:3px}
+.hm td.cell{text-align:center;border-bottom:0}
+.hm td.cell span{display:block;border-radius:4px;padding:6px 0;font-family:var(--f-mono);font-size:12px;border:1px solid var(--line)}
+.hm .z0{background:transparent;color:var(--muted)}
+.hm .z1{background:var(--h1);color:var(--hi1);border-color:transparent}
+.hm .z2{background:var(--h2);color:var(--hi2);border-color:transparent}
+.hm .z3{background:var(--h3);color:var(--hi3);border-color:transparent}
+.hm tfoot td{border-bottom:0;padding-top:8px;font-size:12px;color:var(--ink2);text-align:center}
+.hm tfoot td:first-child{text-align:left}
+.hm tr.pick td:first-child{cursor:pointer;white-space:nowrap}
+.dl{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.dl dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.dl dd{margin:1px 0 0}
+.ev{display:inline-block;background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:1px 8px;font-size:12px;margin-top:6px}
+.crit{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px;margin-top:6px}
+.crit .sbar{width:100%}
+.sec{margin-top:16px}
+.share{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.share div{border-left:3px solid var(--t2);padding:2px 0 2px 10px;font-size:13px}
+.share b{display:block}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:1000px){.row1,.row2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){h1{font-size:22px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Illustrative · synthetic portfolio</div>
+  <h1>Where AI could pay first across the portfolio</h1>
+  <p>An illustrative 14-company portfolio scored on six criteria. Change the weights, then click a company for its first pilot.</p>
+</header>
+<div class="banner" role="note"><b>Hypotheses, not findings.</b> Synthetic portfolio; scores are illustrative, for PRG and management to test.</div>
+
+<div class="row1">
+  <div class="card">
+    <h2>What matters most?</h2>
+    <p class="hint" style="margin:4px 0 0">Weights run 0 to 5.</p>
+    <div class="presets" id="presets" role="group" aria-label="Weight presets"></div>
+    <div id="weights"></div>
+  </div>
+  <div class="card">
+    <h2>Readiness against EBITDA potential</h2>
+    <div class="filters" id="filters" role="group" aria-label="Sector filter"></div>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"></div>
+    <p class="hint" style="margin:6px 0 0">Upper right: most likely to work and to matter.</p>
+  </div>
+</div>
+
+<div class="row2">
+  <div class="card">
+    <h2>Ranked list</h2>
+    <div class="tablewrap" id="rank" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="detail" aria-live="polite"></div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>Which use cases show up where</h2>
+  <p class="hint" style="margin:4px 0 10px">0 = no fit, 3 = strong fit. Columns lit across sectors suggest one shared build.</p>
+  <div class="tablewrap"><table class="hm" id="hm"></table></div>
+  <div class="share" id="share"></div>
+</div>
+
+<footer>Vistria Opportunity Map · prepared by JD Elder · synthetic portfolio; scores are illustrative.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CR=[
+ {k:"data",n:"Data richness",d:"Digital records exist today",ax:"r",inv:false,w:3},
+ {k:"rep",n:"Repetitive workflows",d:"High-volume, rules-based work",ax:"rp",inv:false,w:3},
+ {k:"lab",n:"Labor intensity",d:"Large share of cost is people",ax:"p",inv:false,w:3},
+ {k:"cash",n:"Direct cash exposure",d:"Work touches revenue, retention or collections",ax:"p",inv:false,w:3},
+ {k:"reg",n:"Regulatory burden",d:"Higher = harder to deploy",ax:"r",inv:true,w:2},
+ {k:"chg",n:"Change risk",d:"Higher = harder to adopt",ax:"r",inv:true,w:2}
+];
+const UC=["Intake and eligibility","Scheduling and capacity","Documentation and drafting","Client and customer retention","Recruiting and matching","Workforce planning","Quality and compliance","Acquisition integration"];
+const UCS=["Intake / eligibility","Scheduling / capacity","Docs / drafting","Retention","Recruiting / matching","Workforce","Quality / compliance","M&A integration"];
+const SECTORS=["Healthcare","Knowledge & learning","Financial services","Housing"];
+const TY={
+ hcbs:{name:"Home and community-based services",lever:"Direct support staff retention and scheduling",apply:"Shift scheduling, care plan documentation, and recruiting and retaining direct support staff.",pilot:"Spot new direct support hires likely to leave in their first 90 days from scheduling and onboarding patterns, and route them to extra support. Measure 90-day retention against a control region.",caveat:"Staff-facing predictions need care under AI-in-employment rules. The output should trigger support, never an employment decision."},
+ bh:{name:"Behavioral health",lever:"Counselor time and patient retention",apply:"Intake and eligibility, progress-note drafting, scheduling, and early signs that a patient may leave treatment.",pilot:"Give counselors in one region a weekly outreach list of patients whose attendance is slipping. Measure 90-day retention in treatment against matched clinics.",caveat:"Substance use treatment records carry stricter privacy rules than most health data (42 CFR Part 2). Anything that ranks patients needs clinical review and careful wording."},
+ opt:{name:"Multi-site outpatient",lever:"Utilization, collections, front-office labor",apply:"Scheduling and no-show reduction, insurance verification, patient reminders and collections follow-up.",pilot:"Run no-show outreach and automated eligibility checks at ten clinics against ten matched clinics for 60 days. Track visits per provider day and front-desk hours.",caveat:"Patient messaging needs consent and privacy controls. Gains come from many small clinic-level changes, so front-office adoption is the real constraint."},
+ hit:{name:"Healthcare analytics software",lever:"Product value and engineering productivity",apply:"AI is already in the product. Firm support is about engineering productivity, model governance and evidence of outcomes for customers.",pilot:"Share the firm's AI governance and coding-tool playbook with the engineering team and track release cadence. Use the company as an expert resource for the home and community care holdings.",caveat:"A product company needs a different playbook from a services company. The firm's role is support, not direction, and its data is customer data."},
+ staff:{name:"Education and healthcare staffing",lever:"Fill rate, recruiter productivity, time to fill",apply:"Candidate matching, credential and license checks, fill-rate forecasting and recruiter workflow.",pilot:"Rank open orders by fill risk in one region and auto-assemble credential packets. Measure fill rate and orders per recruiter against a matched region for 60 days.",caveat:"Matching and ranking candidates falls under AI-in-hiring rules in several states. People make every placement decision, and outcomes are checked for bias."},
+ edtech:{name:"Digital curriculum",lever:"Content cost and renewal rate",apply:"Content authoring and alignment to state standards, teacher-facing insights, and usage signals ahead of district renewals.",pilot:"Use AI-assisted drafting and standards tagging on one course update and measure hours per lesson and review rounds. In parallel, flag districts with falling usage 90 days before renewal.",caveat:"Student data is covered by FERPA and state privacy laws. Content accuracy is the product, so expert review stays in the loop."},
+ cons:{name:"Public sector consulting",lever:"Margin on project labor",apply:"Proposal and RFP drafting, research synthesis, first drafts of reports, and knowledge reuse across engagements.",pilot:"Build an RFP response library with AI-assisted first drafts for one practice. Measure proposal hours and win rate over two quarters.",caveat:"Government contracts can restrict tools and data handling. Faster drafting only pays if pricing keeps the savings."},
+ ria:{name:"Wealth management",lever:"Assets retained, advisor capacity, integration speed",apply:"Client meeting prep and follow-up, early attrition signals, onboarding acquired advisors and clients, and communications review.",pilot:"Flag households showing early signs of leaving at one acquired firm and give advisors a weekly brief to approve. Measure assets kept against a holdout group, as in the Hawthorn demo.",caveat:"Client communications fall under SEC marketing and recordkeeping rules. Advisors own every client touch."},
+ ben:{name:"Benefits and retirement administration",lever:"Cost per participant, error rate, integration speed",apply:"Service-center triage, reimbursement and claims review, plan document checks, and moving acquired books onto one platform.",pilot:"Auto-classify and pre-check reimbursement claims for one plan type, with an adjudicator approving each one. Measure claims per FTE and error rate against current queues.",caveat:"Plan administration carries ERISA and tax compliance risk. For a roll-up, the integration backlog may matter more than any single AI use case."},
+ mga:{name:"Insurance managing general agent",lever:"Underwriter capacity, loss ratio, program growth",apply:"Submission intake and clearance, underwriting support, policy document checks and program reporting to carriers.",pilot:"Pre-fill and triage new submissions for one program, with underwriters approving every quote. Measure quotes per underwriter and time to quote against the current queue.",caveat:"Pricing and underwriting decisions carry state insurance and fair-treatment rules. AI supports the underwriter and never sets the price alone."},
+ house:{name:"Affordable housing",lever:"Compliance, collections, net operating income",apply:"Tenant income certification and recertification, rent collection follow-up, maintenance triage and impact reporting.",pilot:"Pre-check income certification files for completeness at three properties before compliance review. Measure days to certify and files returned for errors.",caveat:"Affordability programs carry strict compliance rules, and the work sits with third-party operating partners, so adoption runs through them."}
+};
+const CO=[
+ {id:"c01",n:"Branwell Care",s:"Branwell",sec:"Healthcare",t:"hcbs",c:{data:3,rep:4,lab:5,cash:2,reg:4,chg:4},u:[2,3,3,0,3,3,3,1]},
+ {id:"c02",n:"Calder Behavioral",s:"Calder",sec:"Healthcare",t:"bh",c:{data:4,rep:4,lab:4,cash:3,reg:5,chg:3},u:[3,3,2,3,1,2,3,1]},
+ {id:"c03",n:"Winslade Clinics",s:"Winslade",sec:"Healthcare",t:"opt",c:{data:4,rep:4,lab:4,cash:4,reg:2,chg:3},u:[3,3,1,3,1,2,1,1]},
+ {id:"c04",n:"Greyfell Analytics",s:"Greyfell",sec:"Healthcare",t:"hit",c:{data:5,rep:3,lab:3,cash:2,reg:3,chg:2},u:[0,1,2,2,0,1,2,0]},
+ {id:"c05",n:"Perrin Staffing",s:"Perrin",sec:"Knowledge & learning",t:"staff",c:{data:4,rep:5,lab:4,cash:4,reg:2,chg:2},u:[1,3,1,2,3,3,2,1]},
+ {id:"c06",n:"Keswick Staffing",s:"Keswick",sec:"Knowledge & learning",t:"staff",c:{data:4,rep:5,lab:4,cash:4,reg:2,chg:2},u:[1,2,1,2,3,2,2,1]},
+ {id:"c07",n:"Farrow Learning",s:"Farrow",sec:"Knowledge & learning",t:"edtech",c:{data:5,rep:3,lab:3,cash:2,reg:2,chg:2},u:[0,0,3,3,0,1,1,0]},
+ {id:"c08",n:"Haddon Advisory",s:"Haddon",sec:"Knowledge & learning",t:"cons",c:{data:3,rep:3,lab:5,cash:1,reg:2,chg:2},u:[0,1,3,1,1,3,1,2]},
+ {id:"c09",n:"Stoneleigh Wealth",s:"Stoneleigh",sec:"Financial services",t:"ria",c:{data:4,rep:4,lab:4,cash:4,reg:4,chg:3},u:[1,2,3,3,1,2,3,3]},
+ {id:"c10",n:"Vantry Advisors",s:"Vantry",sec:"Financial services",t:"ria",c:{data:4,rep:4,lab:4,cash:4,reg:4,chg:3},u:[1,2,3,3,1,1,3,2]},
+ {id:"c11",n:"Ostler Benefits",s:"Ostler",sec:"Financial services",t:"ben",c:{data:3,rep:5,lab:4,cash:3,reg:3,chg:4},u:[2,1,2,3,0,2,3,3]},
+ {id:"c12",n:"Avenmoor Benefits",s:"Avenmoor",sec:"Financial services",t:"ben",c:{data:4,rep:5,lab:4,cash:3,reg:3,chg:3},u:[3,1,2,2,0,2,3,3]},
+ {id:"c13",n:"Sandrell Underwriting",s:"Sandrell",sec:"Financial services",t:"mga",c:{data:4,rep:5,lab:3,cash:4,reg:3,chg:2},u:[3,0,3,2,0,1,3,1]},
+ {id:"c14",n:"Housing fund properties",s:"Housing fund",sec:"Housing",t:"house",c:{data:3,rep:4,lab:3,cash:4,reg:4,chg:3},u:[3,1,2,2,0,1,3,2]}
+];
+const PRESETS=[
+ {n:"Balanced",w:{data:3,rep:3,lab:3,cash:3,reg:2,chg:2}},
+ {n:"Fast payback",w:{data:4,rep:3,lab:2,cash:5,reg:2,chg:3}},
+ {n:"Low execution risk",w:{data:3,rep:3,lab:2,cash:2,reg:5,chg:5}},
+ {n:"Labor leverage",w:{data:2,rep:4,lab:5,cash:2,reg:1,chg:2}}
+];
+let W={}; CR.forEach(c=>W[c.k]=c.w);
+let SEL="c12", PRE="Balanced", SEC="All";
+const TIERS=[{n:"Start here",v:"var(--t1)"},{n:"Next",v:"var(--t2)"},{n:"Later",v:"var(--t3)"}];
+
+function wavg(co,keys){
+  let sw=0,s=0;
+  keys.forEach(k=>{const def=CR.find(c=>c.k===k);const w=W[k];const v=def.inv?6-co.c[k]:co.c[k];sw+=w;s+=w*v});
+  return sw?s/sw:3;
+}
+function compute(){
+  CO.forEach(co=>{co.r=wavg(co,["data","rep","reg","chg"]);co.p=wavg(co,["lab","cash","rep"]);co.score=(co.r+co.p)/2});
+  const order=CO.slice().sort((a,b)=>b.score-a.score||a.n.localeCompare(b.n));
+  order.forEach((c,i)=>{c.rank=i+1;c.tier=i<5?0:i<10?1:2});
+  return order;
+}
+const inSec=c=>SEC==="All"||c.sec===SEC;
+function drawWeights(){
+  $("#presets").innerHTML=PRESETS.map(p=>`<button class="btn" type="button" aria-pressed="${p.n===PRE}" data-p="${p.n}">${p.n}</button>`).join("");
+  $("#presets").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=PRESETS.find(x=>x.n===b.dataset.p);W=Object.assign({},p.w);PRE=p.n;drawWeights();update()}));
+  $("#weights").innerHTML=CR.map(c=>`<div class="w"><div class="top"><label for="w-${c.k}"><b>${c.n}</b></label><span class="num" id="wv-${c.k}">${W[c.k]}</span></div><small>${c.d} · feeds ${c.ax==="r"?"readiness":c.ax==="p"?"potential":"both axes"}</small><input type="range" id="w-${c.k}" min="0" max="5" step="1" value="${W[c.k]}"></div>`).join("");
+  CR.forEach(c=>$("#w-"+c.k).addEventListener("input",e=>{W[c.k]=+e.target.value;$("#wv-"+c.k).textContent=W[c.k];PRE="";$("#presets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));update()}));
+}
+function drawFilters(){
+  $("#filters").innerHTML=["All"].concat(SECTORS).map(s=>`<button class="btn" type="button" aria-pressed="${s===SEC}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{SEC=b.dataset.s;drawFilters();update()}));
+}
+function drawChart(){
+  const Wd=700,Ht=470,m={l:48,r:20,t:14,b:46};
+  const lo=1.8,hi=5.0;
+  const x=v=>m.l+((v-lo)/(hi-lo))*(Wd-m.l-m.r), y=v=>Ht-m.b-((v-lo)/(hi-lo))*(Ht-m.t-m.b);
+  let g="";
+  for(let v=2;v<=5;v+=1){g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--line)"/>
+    <text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--axis)">${v}</text><text x="${x(v)}" y="${Ht-m.b+16}" text-anchor="middle" font-size="11" fill="var(--axis)">${v}</text>`}
+  g+=`<text x="${(m.l+Wd-m.r)/2}" y="${Ht-6}" text-anchor="middle" font-size="12" fill="var(--muted)">Readiness (easier to deploy →)</text>
+      <text transform="translate(13 ${(m.t+Ht-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--muted)">EBITDA potential (larger →)</text>`;
+  const placed=[], items=CO.map(c=>({c,px:x(c.r),py:y(c.p)}));
+  items.sort((a,b)=>(inSec(b.c)-inSec(a.c))||a.c.rank-b.c.rank);
+  const dots=items.map(it=>({x:it.px,y:it.py}));
+  const labels=items.map(it=>{
+    const tw=it.c.s.length*6.1+4, h=13;
+    const opts=[[12,4,"start"],[-12,4,"end"],[0,-13,"middle"],[0,22,"middle"],[12,-10,"start"],[-12,-10,"end"],[12,18,"start"],[-12,18,"end"]];
+    let best=null;
+    for(const o of opts){
+      const lx=it.px+o[0], ly=it.py+o[1];
+      const x0=o[2]==="start"?lx:o[2]==="end"?lx-tw:lx-tw/2, y0=ly-h+3;
+      const box={x:x0,y:y0,w:tw,h:h};
+      const out=x0<m.l-30||x0+tw>Wd-2||y0<m.t-4||y0+h>Ht-m.b+4;
+      const hit=placed.some(p=>box.x<p.x+p.w&&box.x+box.w>p.x&&box.y<p.y+p.h&&box.y+box.h>p.y)||dots.some(d=>box.x<d.x+9&&box.x+box.w>d.x-9&&box.y<d.y+9&&box.y+box.h>d.y-9&&!(Math.abs(d.x-it.px)<1&&Math.abs(d.y-it.py)<1));
+      if(!out&&!hit){best={lx,ly,anchor:o[2],box};break}
+    }
+    if(best){placed.push(best.box)}
+    return best?Object.assign({c:it.c},best):null;
+  });
+  const lab=labels.filter(Boolean).map(l=>`<text x="${l.lx}" y="${l.ly}" text-anchor="${l.anchor}" font-size="11.5" fill="var(--ink2)" opacity="${inSec(l.c)?1:.35}" pointer-events="none">${esc(l.c.s)}</text>`).join("");
+  const pts=CO.slice().sort((a,b)=>(inSec(a)-inSec(b))||b.rank-a.rank).map(c=>`<circle class="dot${c.id===SEL?" sel":""}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.n)}, ${esc(c.sec)}, readiness ${c.r.toFixed(1)}, potential ${c.p.toFixed(1)}, ${TIERS[c.tier].n}" cx="${x(c.r)}" cy="${y(c.p)}" r="9" fill="${TIERS[c.tier].v}" opacity="${inSec(c)?1:.25}"/>`).join("");
+  $("#chart").innerHTML=`<svg viewBox="0 0 ${Wd} ${Ht}" role="group" aria-label="Bubble map of readiness against EBITDA potential">${g}${pts}${lab}</svg><div class="tip" id="tip" hidden></div>`;
+  const tip=$("#tip");
+  $("#chart").querySelectorAll(".dot").forEach(d=>{
+    const c=CO.find(z=>z.id===d.dataset.id);
+    const show=ev=>{tip.hidden=false;tip.textContent="";const t=document.createElement("div");t.className="t";t.textContent=c.n;tip.appendChild(t);
+      [["Sector",c.sec],["Rank","#"+c.rank+" · "+TIERS[c.tier].n],["Readiness",c.r.toFixed(2)],["Potential",c.p.toFixed(2)]].forEach(a=>{const r=document.createElement("div");r.className="r";const k=document.createElement("span");k.textContent=a[0];const v=document.createElement("b");v.className="num";v.style.fontWeight="500";v.textContent=a[1];r.appendChild(k);r.appendChild(v);tip.appendChild(r)});
+      const box=$("#chart").getBoundingClientRect();const cx=ev.clientX?ev.clientX-box.left:(+d.getAttribute("cx")/Wd*box.width);const cy=ev.clientY?ev.clientY-box.top:(+d.getAttribute("cy")/Ht*box.height);
+      tip.style.left=Math.min(Math.max(cx+14,0),box.width-200)+"px";tip.style.top=Math.max(cy-10,0)+"px"};
+    d.addEventListener("pointermove",show);d.addEventListener("focus",show);
+    d.addEventListener("pointerleave",()=>tip.hidden=true);d.addEventListener("blur",()=>tip.hidden=true);
+    d.addEventListener("click",()=>pick(c.id));
+    d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(c.id)}});
+  });
+  $("#legend").innerHTML=TIERS.map(t=>`<span><i style="background:${t.v}"></i>${t.n}</span>`).join("")+`<span class="hint">Top 5 = Start here · next 5 = Next · rest = Later</span>`;
+}
+function drawRank(order){
+  const rows=order.filter(inSec);
+  $("#rank").innerHTML=`<table><thead><tr><th>#</th><th>Company</th><th class="r">Ready</th><th class="r">Potential</th><th>Score</th></tr></thead><tbody>${rows.map(c=>`<tr class="pick" tabindex="0" data-id="${c.id}" aria-selected="${c.id===SEL}"><td class="num">${c.rank}</td><td>${esc(c.n)}<span class="sub tier"><i style="background:${TIERS[c.tier].v}"></i>${TIERS[c.tier].n} · ${esc(c.sec)} · ${esc(TY[c.t].name)}</span></td><td class="r num">${c.r.toFixed(1)}</td><td class="r num">${c.p.toFixed(1)}</td><td><span class="sbar"><i style="width:${(c.score-1)/4*100}%"></i></span></td></tr>`).join("")}</tbody></table>`;
+  $("#rank").querySelectorAll("tr.pick").forEach(tr=>{tr.addEventListener("click",()=>pick(tr.dataset.id));tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(tr.dataset.id)}})});
+}
+function drawDetail(){
+  const c=CO.find(z=>z.id===SEL), t=TY[c.t];
+  const top=c.u.map((v,i)=>[v,i]).filter(a=>a[0]>=2).sort((a,b)=>b[0]-a[0]).map(a=>UC[a[1]]);
+  $("#detail").innerHTML=`<div class="eyebrow">${esc(c.sec)} · ${esc(t.name)}</div><h2>${esc(c.n)}</h2>
+   <div class="tier" style="margin-top:4px"><i style="background:${TIERS[c.tier].v}"></i><b>${TIERS[c.tier].n}</b> · rank ${c.rank} of ${CO.length} under the current weights</div><br>
+   <span class="ev">Illustrative hypothesis · verify with management</span>
+   <dl class="dl">
+    <div><dt>Where AI could apply</dt><dd>${esc(t.apply)}</dd></div>
+    <div><dt>EBITDA lever</dt><dd>${esc(t.lever)}</dd></div>
+    <div><dt>Strongest use cases</dt><dd>${top.length?top.map(esc).join(", "):"None scored 2 or higher"}</dd></div>
+    <div><dt>Example first pilot</dt><dd>${esc(t.pilot)}</dd></div>
+    <div><dt>What could go wrong</dt><dd>${esc(t.caveat)}</dd></div>
+   </dl>
+   <div class="sec"><h3>Scores (1 to 5)</h3><div class="crit">${CR.map(k=>`<span>${k.n}</span><span class="sbar"><i style="width:${(c.c[k.k]-1)/4*100}%"></i></span><b class="num">${c.c[k.k]}</b>`).join("")}</div></div>`;
+}
+function drawHeat(order){
+  const rows=order.filter(inSec);
+  const body=rows.map(c=>`<tr class="pick" data-id="${c.id}"><td>${esc(c.n)}</td>${c.u.map((v,i)=>`<td class="cell"><span class="z${v}" title="${esc(c.n)}: ${UC[i]} = ${v}">${v}</span></td>`).join("")}</tr>`).join("");
+  const counts=UC.map((_,i)=>rows.filter(c=>c.u[i]>=2).length);
+  $("#hm").innerHTML=`<thead><tr><th>Company</th>${UCS.map(u=>`<th class="c">${u}</th>`).join("")}</tr></thead><tbody>${body}</tbody><tfoot><tr><td>Scoring 2+</td>${counts.map(n=>`<td class="num"><b>${n}</b></td>`).join("")}</tr></tfoot>`;
+  $("#hm").querySelectorAll("tr.pick td:first-child").forEach(td=>td.addEventListener("click",()=>pick(td.parentNode.dataset.id)));
+  const all=UC.map((u,i)=>({u,i,list:CO.filter(c=>c.u[i]>=2)})).map(a=>Object.assign(a,{n:a.list.length,secs:new Set(a.list.map(c=>c.sec)).size})).filter(a=>a.secs>=3).sort((a,b)=>b.secs-a.secs||b.n-a.n).slice(0,4);
+  $("#share").innerHTML=all.map(a=>`<div><b>${esc(a.u)}</b>${a.n} of ${CO.length} holdings score 2 or higher, across ${a.secs} of 4 sectors. A shared build here could be reused firm-wide.</div>`).join("");
+}
+function pick(id){SEL=id;update()}
+function update(){const order=compute();drawChart();drawRank(order);drawDetail();drawHeat(order)}
+drawWeights();drawFilters();update();
+})();
+</script>
+
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>

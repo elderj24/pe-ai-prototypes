@@ -1,0 +1,327 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria - Ginkgo Submission Workbench Beta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an underwriting desk. Summary strip, then the submission queue beside a detail panel; capacity, value and guardrails on tabs. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67; --axis:#898781;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc; --s1:#2a78d6; --s2:#eb6834;
+  --good:#0a6b0a; --good-bg:#e4f3e4; --warn:#7a4f00; --warn-bg:#fdf1d3; --crit:#b02a2a; --crit-bg:#fbe5e3;
+  --code:#f0efeb;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a; --s1:#3987e5; --s2:#d95926;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a; --s1:#3987e5; --s2:#d95926;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px;display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:flex-end}
+header p{margin:6px 0 0;color:var(--ink2);max-width:74ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2;margin-top:2px} .kpi .s{font-size:12px;color:var(--ink2)}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.hint{font-size:12px;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tbody tr.pick{cursor:pointer} tbody tr.pick:hover,tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.st-good{background:var(--good-bg);color:var(--good)} .st-warn{background:var(--warn-bg);color:var(--warn)} .st-crit{background:var(--crit-bg);color:var(--crit)} .st-info{background:var(--accent-soft);color:var(--accent)} .st-off{background:var(--line);color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13px}
+.btn:hover{border-color:var(--ink2)} .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.detail{position:sticky;top:12px;display:grid;gap:12px}
+@media (max-width:1000px){.detail{position:static}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:13px;align-items:start}
+ul.checks .ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.ic.ok{background:var(--good-bg);color:var(--good)} .ic.no{background:var(--crit-bg);color:var(--crit)} .ic.q{background:var(--warn-bg);color:var(--warn)}
+ul.checks small{display:block;color:var(--muted);font-size:12px}
+.fields{width:100%;border-collapse:collapse;font-size:12.5px}
+.fields td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.conf{display:inline-block;width:46px;height:5px;border-radius:3px;background:var(--line);vertical-align:middle;overflow:hidden}
+.conf i{display:block;height:5px;background:var(--accent)}
+.draft{width:100%;min-height:120px;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.55;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.status{font-size:12.5px;color:var(--muted);margin:0}
+.prio{display:block;width:70px;height:6px;border-radius:3px;background:var(--line);margin-top:4px} .prio i{display:block;height:6px;border-radius:3px;background:var(--s1)}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.calc{display:grid;gap:12px}
+.calc .row{display:grid;grid-template-columns:minmax(0,1fr) 150px 64px;gap:10px;align-items:center;font-size:13px}
+.calc input{width:100%;accent-color:var(--accent)}
+@media (max-width:560px){.calc .row{grid-template-columns:minmax(0,1fr) 90px 52px}}
+.math{font-family:var(--f-mono);font-size:12.5px;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 12px;line-height:1.75;overflow-x:auto;white-space:pre}
+.guard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.guard div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.guard h3{margin-bottom:4px}
+.guard p{margin:0;color:var(--ink2);font-size:13px}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-left:6px}
+.tag.real{color:var(--good)} .tag.mockt{color:var(--warn)}
+section[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:560px){h1{font-size:22px}}
+</style>
+<style>
+/* Ginkgo skin: an underwriting blotter. Navy band header, amber accents, segmented tabs, dense tiles and compact rows. */
+:root{--bg:#f2f3f8;--surface:#fff;--raised:#fff;--ink:#0e1430;--ink2:#454c66;--muted:#5d6480;--line:#dfe2ec;--line2:#b9bfd2;--accent:#1f2f78;--accent-ink:#fff;--accent-soft:#e7eaf7;--hi:#b36b00;--code:#f1f3f9;
+  --band:#0e1430;--band-ink:#fff;--band-ink2:#c6cbe2;--band-eye:#f2b544;--s1:#1f2f78;--s2:#d98a00;--axis:#8a90a6;
+  --f-head:"Space Grotesk",system-ui,sans-serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080b18;--surface:#10152b;--raised:#161c38;--ink:#e9ebf5;--ink2:#b4b9d0;--muted:#8c92ad;--line:#20274a;--line2:#2e3765;--accent:#f2b544;--accent-ink:#1a1200;--accent-soft:#2a2410;--hi:#f2b544;--code:#0c1124;--band:#161c38;--band-ink:#e9ebf5;--band-ink2:#b4b9d0;--band-eye:#f2b544;--s1:#8fa2ff;--s2:#f2b544;--axis:#6f7594}}
+:root[data-theme="dark"]{--bg:#080b18;--surface:#10152b;--raised:#161c38;--ink:#e9ebf5;--ink2:#b4b9d0;--muted:#8c92ad;--line:#20274a;--line2:#2e3765;--accent:#f2b544;--accent-ink:#1a1200;--accent-soft:#2a2410;--hi:#f2b544;--code:#0c1124;--band:#161c38;--band-ink:#e9ebf5;--band-ink2:#b4b9d0;--band-eye:#f2b544;--s1:#8fa2ff;--s2:#f2b544;--axis:#6f7594}
+header{background:var(--band);color:var(--band-ink);border-radius:10px;padding:20px 22px;margin:16px 0 14px}
+header p,header .hint,header .num,header .status{color:var(--band-ink2)}
+header .eyebrow{color:var(--band-eye)}
+h1{font-weight:600;font-size:28px;letter-spacing:-.02em}
+h2,h3{font-family:var(--f-head)}
+.banner{border-radius:6px}
+.kpis{gap:8px}
+.kpi{border-radius:4px;border-top:3px solid var(--hi);padding:10px 12px}
+.kpi .v{font-family:var(--f-mono);font-size:22px;font-weight:500}
+nav.tabs{display:inline-flex;max-width:100%;border:0;background:var(--line);padding:3px;border-radius:8px;gap:2px}
+nav.tabs button{border:0;border-radius:6px;padding:7px 14px}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(10,15,40,.18)}
+th,td{padding:6px 8px}
+th{font-family:var(--f-mono);font-size:10.5px}
+tbody tr[aria-selected="true"]{box-shadow:inset 3px 0 0 var(--hi)}
+.card,.guard div{border-radius:6px}
+.pill{border-radius:4px;text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;font-weight:600}
+.btn{border-radius:5px}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Beta · specialty insurance MGA</div>
+    <h1>Ginkgo submission workbench</h1>
+    <p>Clears and pre-fills broker submissions and ranks the queue so underwriters quote the best business first. Underwriters set every price.</p>
+  </div>
+  <div class="hint num">Synthetic MGA · week of Oct 26, 2026</div>
+</header>
+<div class="banner" role="note"><b>Synthetic data.</b> Ginkgo Specialty, its programs, brokers, insureds and figures are invented. Appetite rules are simplified examples.</div>
+
+<div class="kpis" id="kpis"></div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-queue" aria-selected="true" aria-controls="p-queue">Submission queue</button>
+  <button role="tab" id="t-cap" aria-selected="false" aria-controls="p-cap">Underwriter capacity</button>
+  <button role="tab" id="t-value" aria-selected="false" aria-controls="p-value">Value estimate</button>
+  <button role="tab" id="t-guard" aria-selected="false" aria-controls="p-guard">Guardrails</button>
+</nav>
+
+<section id="p-queue" role="tabpanel" aria-labelledby="t-queue">
+  <div class="main">
+    <div class="card">
+      <h2>New submissions, ranked</h2>
+      <p class="hint" style="margin:4px 0 0">Priority = appetite fit × premium × broker bind rate × expected margin (1 − expected loss ratio), so a large account with a poor expected loss ratio ranks below a smaller one that should earn its keep.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter by suggested next step"></div>
+      <div class="tablewrap" id="subs"></div>
+    </div>
+    <aside class="card detail" id="detail" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="p-cap" role="tabpanel" aria-labelledby="t-cap" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Days to quote, by underwriter</h2>
+      <p class="hint" style="margin:4px 0 4px">Median days from a complete submission to quote, last 30 days. The program's target is 3 days.</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Within target</span><span><i style="background:var(--s2)"></i>Over target</span></div>
+      <div class="chart" id="capchart"></div>
+    </div>
+    <div class="card">
+      <h2>Open work by underwriter</h2>
+      <div class="tablewrap" id="captbl" style="margin-top:8px"></div>
+      <p class="status" id="capnote" style="margin-top:10px"></p>
+    </div>
+  </div>
+</section>
+
+<section id="p-value" role="tabpanel" aria-labelledby="t-value" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>What faster, better-aimed quoting could be worth</h2>
+      <p class="hint" style="margin:4px 0 14px">A back-of-envelope with example inputs. Brokers often bind with whoever quotes first.</p>
+      <div class="calc">
+        <div class="row"><label for="subsN">Submissions a year</label><input id="subsN" type="range" min="4000" max="30000" step="1000" value="14000"><output id="subsO" class="num"></output></div>
+        <div class="row"><label for="qr">Share quoted today</label><input id="qr" type="range" min="20" max="70" step="5" value="40"><output id="qrO" class="num"></output></div>
+        <div class="row"><label for="lift">Added share quoted with the workbench</label><input id="lift" type="range" min="0" max="20" step="1" value="8"><output id="liftO" class="num"></output></div>
+        <div class="row"><label for="bind">Quote-to-bind rate</label><input id="bind" type="range" min="15" max="45" step="1" value="28"><output id="bindO" class="num"></output></div>
+        <div class="row"><label for="prem">Average premium</label><input id="prem" type="range" min="10000" max="80000" step="2500" value="32500"><output id="premO" class="num"></output></div>
+        <div class="row"><label for="comm">MGA commission</label><input id="comm" type="range" min="15" max="30" step="1" value="22"><output id="commO" class="num"></output></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>The arithmetic</h2>
+      <div class="math" id="math" style="margin-top:8px"></div>
+      <p class="status" style="margin-top:10px">Revenue follows only if carrier capacity and the loss ratio hold.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p-guard" role="tabpanel" aria-labelledby="t-guard" hidden>
+  <div class="guard">
+    <div><h3>Submissions <span class="tag mockt">mocked</span></h3><p>In production, broker emails, ACORD forms, loss runs and schedules arrive in the submission inbox and policy system. Here they are synthetic rows.</p></div>
+    <div><h3>Clearance and appetite <span class="tag real">runs here</span></h3><p>Duplicate-broker clearance and appetite checks are coded rules from the program guidelines. Every flag names the rule behind it.</p></div>
+    <div><h3>Pre-fill <span class="tag mockt">mocked</span></h3><p>A production version reads the application with an approved document AI and shows its confidence on each field. Low-confidence fields are checked first.</p></div>
+    <div><h3>Underwriter prices</h3><p>The workbench never sets a rate, a limit or a term. It ranks work, fills forms and drafts emails; the underwriter decides and signs off.</p></div>
+    <div><h3>No silent declines</h3><p>Out-of-appetite items are suggested declines that an underwriter confirms, with the guideline cited to the broker.</p></div>
+    <div><h3>Fair treatment</h3><p>Ranking uses class, location, values, loss history, the program's expected loss ratio for the class and broker results. No protected attributes of an insured's owners are used.</p></div>
+    <div><h3>Carrier and state rules</h3><p>Authority limits from each carrier agreement and state filing rules are checked before a quote goes out.</p></div>
+    <div><h3>Measured, not assumed</h3><p>A pilot on one program compares quote rate, days to quote and loss ratio with a matched period before scaling.</p></div>
+  </div>
+</section>
+
+<footer>Ginkgo Submission Workbench Beta · prepared by JD Elder · synthetic data to show the workflow. Program rules and rates are simplified examples.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const K=v=>"$"+(v/1000).toLocaleString("en-US",{maximumFractionDigits:0})+"K", M=v=>"$"+(v/1e6).toFixed(1)+"M";
+// Program appetite (simplified). Lines: property (commercial property), br (builders' risk), gl (general liability), umb (umbrella).
+const APP={states:["TX","OK","LA","AR","NM","CO","AZ","GA","TN"],
+  classes:{"Habitational, garden-style":["property","gl","umb"],"Retail strip center":["property","gl"],"Light manufacturing":["property","gl","umb"],"Office, low-rise":["property","gl","umb"],"Residential new build":["br"],"Restaurant, no bar":["property","gl"],"Contractor, artisan":["gl","umb"],"Self-storage":["property","gl"]},
+  excluded:["Nightclub","Roofing contractor"], tivMax:25e6, lossMax:0.6};
+const LINE={property:"Commercial property",br:"Builders' risk",gl:"General liability",umb:"Umbrella"};
+// bh = broker quote-to-bind rate; dupBroker = already cleared to another broker; loss = 5-yr loss ratio (null = loss runs missing); elr = program's expected loss ratio for the class, line and state (pricing view, before this account's own history)
+const S=[
+ {id:"S-10442",ins:"Pecan Grove Apartments",cls:"Habitational, garden-style",line:"property",st:"TX",tiv:18.4e6,prem:96000,loss:0.31,elr:0.62,broker:"Lonestar Risk Partners",bh:0.34,recv:"Oct 27",missing:[],dupBroker:null,conf:{name:.99,addr:.97,tiv:.91,year:.88,constr:.82}},
+ {id:"S-10447",ins:"Westgate Strip Center",cls:"Retail strip center",line:"property",st:"OK",tiv:7.2e6,prem:41000,loss:0.18,elr:0.55,broker:"Red River Insurance",bh:0.29,recv:"Oct 27",missing:[],dupBroker:null,conf:{name:.99,addr:.98,tiv:.95,year:.93,constr:.9}},
+ {id:"S-10451",ins:"Bayou Machine Works",cls:"Light manufacturing",line:"gl",st:"LA",tiv:null,prem:28500,loss:null,elr:0.60,broker:"Gulf South Brokerage",bh:0.22,recv:"Oct 28",missing:["Loss runs, 5 years"],dupBroker:null,conf:{name:.98,addr:.94,tiv:null,year:.86,constr:null}},
+ {id:"S-10453",ins:"Cedar Ridge Homes, Lot 14-22",cls:"Residential new build",line:"br",st:"CO",tiv:4.6e6,prem:22500,loss:0.0,elr:0.48,broker:"Front Range Commercial",bh:0.41,recv:"Oct 28",missing:[],dupBroker:null,conf:{name:.97,addr:.92,tiv:.96,year:null,constr:.95}},
+ {id:"S-10456",ins:"Midtown Self Storage",cls:"Self-storage",line:"property",st:"GA",tiv:11.9e6,prem:52000,loss:0.12,elr:0.47,broker:"Peachtree Specialty",bh:0.31,recv:"Oct 28",missing:["Statement of values"],dupBroker:null,conf:{name:.99,addr:.97,tiv:.64,year:.9,constr:.88}},
+ {id:"S-10458",ins:"Pecan Grove Apartments",cls:"Habitational, garden-style",line:"property",st:"TX",tiv:18.4e6,prem:96000,loss:0.31,elr:0.62,broker:"Alamo Brokerage Group",bh:0.25,recv:"Oct 29",missing:[],dupBroker:"Lonestar Risk Partners",conf:{name:.99,addr:.97,tiv:.91,year:.88,constr:.82}},
+ {id:"S-10460",ins:"Copper Canyon Offices",cls:"Office, low-rise",line:"umb",st:"AZ",tiv:null,prem:18000,loss:0.09,elr:0.52,broker:"Desert Mesa Risk",bh:0.37,recv:"Oct 29",missing:[],dupBroker:null,conf:{name:.99,addr:.96,tiv:null,year:.91,constr:null}},
+ {id:"S-10463",ins:"Neon Room Nightclub",cls:"Nightclub",line:"gl",st:"TX",tiv:null,prem:35000,loss:0.72,elr:0.80,broker:"Lonestar Risk Partners",bh:0.34,recv:"Oct 29",missing:[],dupBroker:null,conf:{name:.98,addr:.95,tiv:null,year:null,constr:null}},
+ {id:"S-10465",ins:"Harbor Point Apartments",cls:"Habitational, garden-style",line:"property",st:"FL",tiv:31.0e6,prem:210000,loss:0.44,elr:0.74,broker:"Coastal Placement Co",bh:0.19,recv:"Oct 29",missing:[],dupBroker:null,conf:{name:.99,addr:.98,tiv:.93,year:.9,constr:.86}},
+ {id:"S-10468",ins:"Two Rivers Bistro",cls:"Restaurant, no bar",line:"gl",st:"TN",tiv:null,prem:9800,loss:0.22,elr:0.56,broker:"Volunteer State Agency",bh:0.33,recv:"Oct 30",missing:[],dupBroker:null,conf:{name:.99,addr:.97,tiv:null,year:.94,constr:null}},
+ {id:"S-10470",ins:"Ironline Fabrication",cls:"Light manufacturing",line:"property",st:"AR",tiv:14.8e6,prem:67000,loss:0.68,elr:0.72,broker:"Ozark Commercial",bh:0.27,recv:"Oct 30",missing:[],dupBroker:null,conf:{name:.98,addr:.95,tiv:.89,year:.84,constr:.8}},
+ {id:"S-10472",ins:"Sandia Trades LLC",cls:"Contractor, artisan",line:"gl",st:"NM",tiv:null,prem:14500,loss:0.15,elr:0.58,broker:"High Desert Insurance",bh:0.39,recv:"Oct 30",missing:["ACORD 126 supplement"],dupBroker:null,conf:{name:.99,addr:.93,tiv:null,year:.9,constr:null}}
+];
+function checks(s){
+  const clsOk=!APP.excluded.includes(s.cls)&&APP.classes[s.cls]&&APP.classes[s.cls].includes(s.line);
+  return [
+    {k:"clear",label:"Cleared to this broker",ok:!s.dupBroker,detail:s.dupBroker?"Same insured and line already cleared to "+s.dupBroker+" on Oct 27":"No other submission for this insured and line"},
+    {k:"state",label:"State in the program",ok:APP.states.includes(s.st),detail:APP.states.includes(s.st)?s.st+" is an approved state":s.st+" is outside the program's filed states"},
+    {k:"cls",label:"Class and line in appetite",ok:clsOk,detail:clsOk?s.cls+" · "+LINE[s.line]+" is in appetite":APP.excluded.includes(s.cls)?s.cls+" is an excluded class":s.cls+" is not written for "+LINE[s.line].toLowerCase()},
+    {k:"tiv",label:"Values within authority",ok:s.tiv==null?true:s.tiv<=APP.tivMax,detail:s.tiv==null?"Not a property line":"TIV "+M(s.tiv)+(s.tiv<=APP.tivMax?" within the $25.0M limit":" over the $25.0M authority limit")},
+    {k:"loss",label:"Loss history acceptable",ok:s.loss==null?null:s.loss<=APP.lossMax,detail:s.loss==null?"Loss runs not received":"5-year loss ratio "+Math.round(s.loss*100)+"%"+(s.loss<=APP.lossMax?"":" over the 60% guideline")},
+    {k:"docs",label:"Submission complete",ok:!s.missing.length,detail:s.missing.length?"Missing: "+s.missing.join(", "):"Application, loss runs and schedules received"}
+  ];
+}
+function suggest(s){
+  const ck=checks(s), bad=k=>ck.find(x=>x.k===k).ok===false, unk=ck.some(x=>x.ok===null);
+  if(bad("clear"))return {a:"block",n:"Blocked: cleared elsewhere",cls:"st-off",why:"Another broker already has this risk. Tell this broker it isn't available."};
+  if(bad("state")||bad("cls"))return {a:"decline",n:"Suggest decline",cls:"st-crit",why:"Outside the program's appetite. An underwriter confirms before the broker hears."};
+  if(bad("tiv")||bad("loss"))return {a:"refer",n:"Refer to senior UW",cls:"st-warn",why:"In appetite but beyond normal guidelines. Needs a referral decision."};
+  if(bad("docs")||unk)return {a:"info",n:"Request information",cls:"st-info",why:"In appetite but incomplete. Ask the broker now so the clock starts sooner."};
+  return {a:"quote",n:"Ready to quote",cls:"st-good",why:"Cleared, in appetite and complete."};
+}
+const FIT={quote:1,info:.75,refer:.5,decline:.05,block:0};
+const margin=s=>Math.max(0.05,1-s.elr); // expected underwriting margin before expenses, floored so a poor class still ranks above a blocked one
+const prio=s=>FIT[suggest(s).a]*s.prem*s.bh*margin(s);
+const MAXP=Math.max(...S.map(prio));
+function draft(s){
+  const g=suggest(s),ck=checks(s);
+  if(g.a==="quote")return `Hi ${s.broker} team,\n\nThanks for ${s.ins} (${LINE[s.line].toLowerCase()}, ${s.st}). It's in our appetite and the file is complete. You'll have an indication from our underwriter by ${s.recv==="Oct 30"?"Nov 4":"Nov 3"}.\n\nGinkgo Specialty`;
+  if(g.a==="info")return `Hi ${s.broker} team,\n\nThanks for ${s.ins} (${LINE[s.line].toLowerCase()}, ${s.st}). It fits our program. To quote, we need:\n${ck.filter(x=>x.ok!==true).map(x=>"• "+(x.k==="loss"?"Five years of currently valued loss runs":x.detail.replace("Missing: ",""))).join("\n")}\n\nOnce received, we'll turn an indication within three business days.\n\nGinkgo Specialty`;
+  if(g.a==="refer")return `Referral note for the senior underwriter, not for the broker:\n\n${ck.filter(x=>x.ok===false).map(x=>"• "+x.detail).join("\n")}\n\nBroker quote-to-bind rate: ${Math.round(s.bh*100)}%. Estimated premium ${K(s.prem)}. Expected loss ratio for the class ${Math.round(s.elr*100)}% against this account's ${s.loss==null?"unknown":Math.round(s.loss*100)+"%"} history.`;
+  if(g.a==="decline")return `Hi ${s.broker} team,\n\nThanks for thinking of us for ${s.ins}. We're not able to offer terms: ${ck.filter(x=>x.ok===false).map(x=>x.detail.charAt(0).toLowerCase()+x.detail.slice(1)).join("; ")}.\n\nWe'd welcome other business in our appetite.\n\nGinkgo Specialty`;
+  return `Hi ${s.broker} team,\n\nThanks for ${s.ins}. This risk has already been submitted to us by another broker, so we can't accept a second submission for the same coverage.\n\nGinkgo Specialty`;
+}
+const DEC={};let FILT="all";
+const ranked=()=>S.slice().sort((a,b)=>prio(b)-prio(a)||b.prem-a.prem);
+let SEL=ranked()[0].id;
+function drawKpis(){
+  const g=S.map(s=>suggest(s).a);
+  const ready=S.filter(s=>suggest(s).a==="quote");
+  $("#kpis").innerHTML=[["Submissions this week",String(S.length),"from "+new Set(S.map(s=>s.broker)).size+" brokers"],["Ready to quote",String(ready.length),K(ready.reduce((a,s)=>a+s.prem,0))+" estimated premium"],["Need broker info",String(g.filter(a=>a==="info").length),"requests drafted"],["Out of appetite or blocked",String(g.filter(a=>a==="decline"||a==="block").length),"cleared off desks in minutes"],["Median days to quote","4.2","target 3.0 · illustrative 30-day figure; this week's queue has no quote dates yet"]]
+    .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
+}
+function drawFilters(){
+  const opts=[["all","All"],["quote","Ready to quote"],["info","Request information"],["refer","Refer"],["decline","Suggest decline"],["block","Blocked"]];
+  $("#filters").innerHTML=opts.map(o=>`<button class="btn" type="button" data-f="${o[0]}" aria-pressed="${o[0]===FILT}">${o[1]} <span class="num" style="opacity:.75">${o[0]==="all"?S.length:S.filter(s=>suggest(s).a===o[0]).length}</span></button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{FILT=b.dataset.f;drawFilters();drawSubs()}));
+}
+function drawSubs(){
+  const rows=ranked().filter(s=>FILT==="all"||suggest(s).a===FILT);
+  $("#subs").innerHTML=`<table><thead><tr><th>#</th><th>Insured</th><th>Line</th><th class="r">Est. premium</th><th>Next step</th><th>Decision</th></tr></thead><tbody>${rows.map(s=>{const g=suggest(s),d=DEC[s.id];
+    return `<tr class="pick" tabindex="0" data-id="${s.id}" aria-selected="${s.id===SEL}"><td class="num">${ranked().indexOf(s)+1}</td><td>${esc(s.ins)}<span class="hint" style="display:block">${s.id} · ${esc(s.broker)} · ${s.st}</span><span class="prio"><i style="width:${prio(s)/MAXP*100}%"></i></span></td><td>${LINE[s.line]}</td><td class="r num">${K(s.prem)}</td><td><span class="pill ${g.cls}">${g.n}</span></td><td>${d?`<span class="pill st-info">✓ ${esc(d)}</span>`:'<span class="hint">Pending</span>'}</td></tr>`}).join("")}</tbody></table>`;
+  $("#subs").querySelectorAll("tr.pick").forEach(tr=>{const go=()=>{SEL=tr.dataset.id;drawSubs();drawDetail()};tr.addEventListener("click",go);tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+function drawDetail(){
+  const s=S.find(x=>x.id===SEL),g=suggest(s),ck=checks(s),d=DEC[s.id];
+  const F=[["Named insured",s.ins,s.conf.name],["Location state",s.st,s.conf.addr],["Total insured value",s.tiv==null?"Not applicable":M(s.tiv),s.conf.tiv],["Year built",s.conf.year==null?"Not provided":String(1978+(+s.id.slice(-2))%40),s.conf.year],["Construction",s.conf.constr==null?"Not applicable":({"Habitational, garden-style":"Frame","Retail strip center":"Joisted masonry","Light manufacturing":"Non-combustible","Residential new build":"Frame","Self-storage":"Non-combustible"}[s.cls]||"Masonry"),s.conf.constr]];
+  const btns={quote:[["Send to underwriter","Assigned to quote"],["Send acknowledgment","Acknowledged"]],info:[["Send information request","Info requested"]],refer:[["Refer to senior underwriter","Referred"],["Decline instead","Declined"]],decline:[["Confirm decline","Declined"],["Refer instead","Referred"]],block:[["Notify broker","Broker notified"]]}[g.a];
+  $("#detail").innerHTML=`<div><div class="eyebrow">${esc(s.broker)} · received ${s.recv}</div><h2>${esc(s.ins)}</h2></div>
+   <dl class="kv"><dt>Submission</dt><dd class="num">${s.id}</dd><dt>Class</dt><dd>${esc(s.cls)}</dd><dt>Line</dt><dd>${LINE[s.line]}</dd><dt>Est. premium</dt><dd class="num">${K(s.prem)}</dd><dt>Broker bind rate</dt><dd class="num">${Math.round(s.bh*100)}%</dd><dt>Expected loss ratio</dt><dd class="num">${Math.round(s.elr*100)}% <span class="hint">(margin ${Math.round(margin(s)*100)}%)</span></dd><dt>Queue rank</dt><dd class="num">#${ranked().indexOf(s)+1} of ${S.length} <span class="hint">fit ${FIT[g.a]} × ${K(s.prem)} × ${Math.round(s.bh*100)}% × ${Math.round(margin(s)*100)}%</span></dd></dl>
+   <h3>Clearance and appetite</h3>
+   <ul class="checks">${ck.map(x=>`<li><span class="ic ${x.ok===true?"ok":x.ok===false?"no":"q"}" aria-hidden="true">${x.ok===true?"✓":x.ok===false?"✕":"?"}</span><span>${esc(x.label)}<small>${esc(x.detail)}</small></span></li>`).join("")}</ul>
+   <div><span class="pill ${g.cls}">${g.n}</span> <span class="hint">${esc(g.why)}</span></div>
+   <div><h3>Pre-filled from the application</h3><table class="fields" style="margin-top:6px"><tbody>${F.map(f=>`<tr><td class="hint">${f[0]}</td><td>${esc(f[1])}</td><td class="r">${f[2]==null?'<span class="hint">–</span>':`<span class="conf" title="Read confidence ${Math.round(f[2]*100)}%"><i style="width:${f[2]*100}%"></i></span> <span class="num hint">${Math.round(f[2]*100)}%</span>`}</td></tr>`).join("")}</tbody></table><p class="hint" style="margin:4px 0 0">Fields under 80% confidence are checked by the underwriter first.</p></div>
+   <div><label class="eyebrow" for="draft">${g.a==="refer"?"Draft referral note":"Draft email to the broker"}</label><textarea class="draft" id="draft" style="margin-top:6px" ${d?"readonly":""}>${esc(draft(s))}</textarea></div>
+   <div class="actions">${btns.map((b,i)=>`<button class="btn ${i===0?"primary":""}" type="button" data-d="${b[1]}" ${d?"disabled":""}>${b[0]}</button>`).join("")}</div>
+   <p class="status">${d?`Recorded: ${esc(d)}. Nothing leaves this page.`:"Edit the draft, then record the step. Pricing and terms stay with the underwriter."}</p>`;
+  $("#detail").querySelectorAll("button[data-d]").forEach(b=>b.addEventListener("click",()=>{DEC[s.id]=b.dataset.d;drawSubs();drawDetail()}));
+}
+/* capacity */
+const UW=[{n:"Underwriter A",days:2.4,open:11,referrals:1},{n:"Underwriter B",days:3.1,open:16,referrals:2},{n:"Underwriter C",days:5.6,open:24,referrals:5},{n:"Underwriter D",days:4.4,open:19,referrals:3},{n:"Underwriter E",days:2.9,open:13,referrals:1}];
+function drawCap(){
+  const W=520,rh=40,m={l:120,r:56,t:8,b:30},H=m.t+UW.length*rh+m.b,mx=6,x=v=>m.l+v/mx*(W-m.l-m.r);
+  let g="";for(let v=0;v<=mx;v++)g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${x(v)}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--axis)">${v}</text>`;
+  UW.forEach((u,i)=>{const y=m.t+i*rh+10,over=u.days>3;g+=`<text x="${m.l-10}" y="${y+14}" text-anchor="end" font-size="12.5" fill="var(--ink2)">${u.n}</text><rect x="${m.l}" y="${y}" width="${x(u.days)-m.l}" height="20" rx="3" fill="${over?"var(--s2)":"var(--s1)"}"/><text x="${x(u.days)+6}" y="${y+14}" font-size="12" fill="var(--ink)" font-family="var(--f-mono)">${u.days.toFixed(1)}</text>`});
+  g+=`<line x1="${x(3)}" x2="${x(3)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink2)" stroke-dasharray="4 4"/><text x="${x(3)+4}" y="${m.t+8}" font-size="10.5" fill="var(--ink2)">Target 3 days</text>`;
+  $("#capchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median days to quote by underwriter against a three-day target">${g}</svg>`;
+  $("#captbl").innerHTML=`<table><thead><tr><th>Underwriter</th><th class="r">Open files</th><th class="r">Referrals</th><th class="r">Days to quote</th></tr></thead><tbody>${UW.map(u=>`<tr><td>${u.n}</td><td class="r num">${u.open}</td><td class="r num">${u.referrals}</td><td class="r num">${u.days.toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
+  $("#capnote").textContent="Underwriter C carries the most open files and referrals and is the slowest to quote. Routing new ready-to-quote files to A and E first, and clearing out-of-appetite items before they reach anyone's desk, is the quickest fix.";
+}
+/* value */
+function drawValue(){
+  const n=+$("#subsN").value,q=+$("#qr").value/100,l=+$("#lift").value/100,b=+$("#bind").value/100,p=+$("#prem").value,c=+$("#comm").value/100;
+  $("#subsO").textContent=n.toLocaleString("en-US");$("#qrO").textContent=Math.round(q*100)+"%";$("#liftO").textContent="+"+Math.round(l*100)+" pts";$("#bindO").textContent=Math.round(b*100)+"%";$("#premO").textContent=K(p);$("#commO").textContent=Math.round(c*100)+"%";
+  const extraQ=n*l,extraB=extraQ*b,extraP=extraB*p,extraR=extraP*c;
+  $("#math").textContent=`Submissions a year           ${n.toLocaleString("en-US")}\n× added share quoted         ${Math.round(l*100)} pts (from ${Math.round(q*100)}%)\n= extra quotes               ${Math.round(extraQ).toLocaleString("en-US")}\n× quote-to-bind rate         ${Math.round(b*100)}%\n= extra policies bound       ${Math.round(extraB).toLocaleString("en-US")}\n× average premium            ${K(p)}\n= extra written premium      ${M(extraP)}\n× MGA commission             ${Math.round(c*100)}%\n= extra commission revenue   ${M(extraR)} a year`;
+}
+["subsN","qr","lift","bind","prem","comm"].forEach(id=>$("#"+id).addEventListener("input",drawValue));
+const TABS=["queue","cap","value","guard"];
+function showTab(n){TABS.forEach(t=>{$("#p-"+t).hidden=t!==n;$("#t-"+t).setAttribute("aria-selected",t===n)})}
+TABS.forEach(t=>$("#t-"+t).addEventListener("click",()=>showTab(t)));
+drawKpis();drawFilters();drawSubs();drawDetail();drawCap();drawValue();
+})();
+</script>
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>

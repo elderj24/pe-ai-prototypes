@@ -1,0 +1,303 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria - Hawthorn Client Retention Beta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working console. Summary strip, then the household queue beside a detail panel, then integration and guardrails. */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --ink:#18221f; --muted:#5d6a65; --line:#dde2df;
+  --accent:#1f5f55; --accent-soft:#e3efec; --brass:#9a6b1f;
+  --high:#b3412f; --high-soft:#f7e4e0; --watch:#a36a08; --watch-soft:#f6ecd8; --ok:#2f7a4c; --ok-soft:#e2f0e7;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111816; --surface:#18211e; --ink:#e6ece9; --muted:#9aa8a2; --line:#2b3632;
+  --accent:#6cc0b0; --accent-soft:#1d332e; --brass:#d6a75a;
+  --high:#ec8a77; --high-soft:#3a201b; --watch:#e0b25a; --watch-soft:#352a14; --ok:#78c995; --ok-soft:#1a3123; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#18211e; --ink:#e6ece9; --muted:#9aa8a2; --line:#2b3632;
+  --accent:#6cc0b0; --accent-soft:#1d332e; --brass:#d6a75a;
+  --high:#ec8a77; --high-soft:#3a201b; --watch:#e0b25a; --watch-soft:#352a14; --ok:#78c995; --ok-soft:#1a3123; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+.banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--brass);border:1px dashed var(--brass);border-radius:6px;padding:8px 12px}
+header h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted);max-width:68ch}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat small{color:var(--muted)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.panel h2{font-family:var(--display);font-size:20px;font-weight:600;margin:0 0 4px}
+.panel .sub{color:var(--muted);margin:0 0 12px;font-size:13px}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--accent-soft)}
+tbody tr.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-high{background:var(--high-soft);color:var(--high)} .p-watch{background:var(--watch-soft);color:var(--watch)} .p-ok{background:var(--ok-soft);color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--muted);white-space:nowrap}
+.weights{display:grid;gap:10px;margin-top:4px}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 120px 34px;gap:10px;align-items:center;font-size:13px}
+.w input{width:100%;accent-color:var(--accent)}
+.w output{font-family:var(--mono);text-align:right}
+.detail h3{font-family:var(--display);font-size:22px;margin:0;font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:10px 0 14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-variant-numeric:tabular-nums}
+.sig{display:grid;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.sig li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px dotted var(--line);padding-bottom:5px}
+.sig li span:last-child{font-family:var(--mono);color:var(--muted)}
+.brief{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:13px;white-space:pre-wrap;line-height:1.55}
+.brief-label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-weight:600;font-size:13px;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:.5;cursor:default}
+.status{font-size:12.5px;color:var(--muted);margin-top:8px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.calc{display:grid;gap:10px}
+.calc .row{display:grid;grid-template-columns:minmax(0,1fr) 140px 54px;gap:10px;align-items:center;font-size:13px}
+.calc input{width:100%;accent-color:var(--accent)}
+.math{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;line-height:1.7;overflow-x:auto}
+.guard{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.guard div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.guard h4{margin:0 0 4px;font-size:13.5px}
+.guard p{margin:0;color:var(--muted);font-size:13px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:1px}
+.t-run{background:var(--ok-soft);color:var(--ok)} .t-mock{background:var(--watch-soft);color:var(--watch)}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s ease}}
+</style>
+
+<div class="wrap">
+  <div class="banner">SYNTHETIC DATA · Hawthorn Wealth Partners and its households are fictional.</div>
+
+  <header>
+    <div class="eyebrow">Financial services · wealth platform beta</div>
+    <h1>Hawthorn client retention and integration</h1>
+    <p>Flags households that may leave, drafts a brief for the advisor, and tracks acquired firms onto one platform. Advisors decide.</p>
+  </header>
+
+  <section class="strip" id="strip" aria-label="Platform summary"></section>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-queue" aria-selected="true" aria-controls="view-queue">Retention queue</button>
+    <button role="tab" id="tab-integ" aria-selected="false" aria-controls="view-integ">Acquired firms</button>
+    <button role="tab" id="tab-value" aria-selected="false" aria-controls="view-value">Value estimate</button>
+    <button role="tab" id="tab-guard" aria-selected="false" aria-controls="view-guard">Guardrails</button>
+  </nav>
+
+  <section id="view-queue" role="tabpanel" aria-labelledby="tab-queue">
+    <div class="grid">
+      <div class="panel">
+        <h2>Households flagged this week</h2>
+        <p class="sub">Click a household for its signals and a draft brief.</p>
+        <div class="tablebox"><table>
+          <thead><tr><th>Household</th><th>Firm</th><th class="num">AUM ($M)</th><th>Signals</th><th class="num">Score</th><th>Tier</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <details style="margin-top:14px" open>
+          <summary class="eyebrow" style="cursor:pointer">Signal weights (adjust to see the queue re-rank)</summary>
+          <div class="weights" id="weights"></div>
+        </details>
+      </div>
+      <aside class="panel detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="view-integ" role="tabpanel" aria-labelledby="tab-integ" hidden>
+    <div class="panel">
+      <h2>Acquired firms on the path to one platform</h2>
+      <p class="sub">Migration = households moved to the platform custodian. Re-papered = advisory agreements signed on Hawthorn paper. Retention = households still with the firm since close.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Firm</th><th>Closed</th><th class="num">Days</th><th class="num">Households</th><th class="num">AUM ($M)</th><th>Migrated</th><th>Re-papered</th><th class="num">Retention</th><th>Status</th></tr></thead>
+        <tbody id="firms"></tbody>
+      </table></div>
+      <p class="status" id="firmnote"></p>
+    </div>
+  </section>
+
+  <section id="view-value" role="tabpanel" aria-labelledby="tab-value" hidden>
+    <div class="grid">
+      <div class="panel">
+        <h2>What earlier outreach could be worth</h2>
+        <p class="sub">A back-of-envelope with example inputs, counting fee revenue on assets kept.</p>
+        <div class="calc">
+          <div class="row"><label for="saveRate">Share of High-tier assets kept by earlier outreach</label><input id="saveRate" type="range" min="0" max="50" step="5" value="20"><output id="saveOut" class="mono"></output></div>
+          <div class="row"><label for="feeBps">Average advisory fee (bps)</label><input id="feeBps" type="range" min="50" max="110" step="5" value="85"><output id="feeOut" class="mono"></output></div>
+          <div class="row"><label for="multiple">Valuation multiple on revenue kept (x)</label><input id="multiple" type="range" min="1" max="5" step="0.5" value="3"><output id="multOut" class="mono"></output></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>The arithmetic</h2>
+        <div class="math" id="math"></div>
+        <p class="status">Baseline attrition is 4.0% of households a year (synthetic). A pilot would measure saves against a holdout group.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-guard" role="tabpanel" aria-labelledby="tab-guard" hidden>
+    <div class="guard">
+      <div><h4>Signals from existing systems <span class="tag t-mock">mocked</span></h4><p>In production, flows come from the custodian feed, meetings from the CRM and tickets from the service desk. Here they are synthetic rows in the page.</p></div>
+      <div><h4>Scoring <span class="tag t-run">runs here</span></h4><p>A transparent weighted rule set, not a black-box model. Every point in a score traces to a named signal the advisor can check.</p></div>
+      <div><h4>Draft brief <span class="tag t-run">runs here</span></h4><p>Built from a template over the household's signals. A production version would use an approved AI tool inside the firm's own environment.</p></div>
+      <div><h4>Advisor approval</h4><p>Nothing goes to a client. The advisor edits and approves the brief; outreach happens through the advisor's normal channels.</p></div>
+      <div><h4>Compliance review</h4><p>Client-facing language follows the firm's communications review. Briefs and approvals are logged for the books-and-records file.</p></div>
+      <div><h4>Data tier: regulated</h4><p>Client financial data stays inside the firm's controls. No household identifiers in prompts sent to outside services; the demo uses codes, not names.</p></div>
+      <div><h4>Fair treatment</h4><p>Signals describe account activity and service history only. No age, gender or other personal attributes are used to score or rank households.</p></div>
+      <div><h4>Measured, not assumed</h4><p>A holdout group and a pre-agreed success metric (assets kept versus holdout) decide whether the pilot scales.</p></div>
+    </div>
+  </section>
+
+  <footer>Hawthorn Client Retention Beta · prepared by JD Elder · Hawthorn Wealth Partners, its firms, households and advisors are fictional.</footer>
+</div>
+
+<script>
+(function(){
+const H=[
+ {id:"H-1042",firm:"Willow Advisors",adv:"Advisor 07",aum:14.2,flow:-11.5,meet:212,advChange:true,tickets:4,life:"",migrated:false},
+ {id:"H-2117",firm:"Hawthorn core",adv:"Advisor 02",aum:8.6,flow:-6.8,meet:95,advChange:false,tickets:1,life:"Sale of a business",migrated:true},
+ {id:"H-0388",firm:"Larch Financial",adv:"Advisor 11",aum:22.4,flow:-2.1,meet:240,advChange:true,tickets:2,life:"",migrated:false},
+ {id:"H-3305",firm:"Rowan Capital",adv:"Advisor 14",aum:5.1,flow:-14.0,meet:60,advChange:false,tickets:5,life:"",migrated:false},
+ {id:"H-1920",firm:"Hawthorn core",adv:"Advisor 05",aum:11.8,flow:1.2,meet:198,advChange:false,tickets:0,life:"Inheritance received",migrated:true},
+ {id:"H-2741",firm:"Tamarack Wealth",adv:"Advisor 09",aum:3.9,flow:-7.4,meet:130,advChange:true,tickets:1,life:"",migrated:true},
+ {id:"H-0915",firm:"Sumac Planning",adv:"Advisor 12",aum:6.7,flow:-1.0,meet:310,advChange:false,tickets:3,life:"",migrated:true},
+ {id:"H-3418",firm:"Rowan Capital",adv:"Advisor 14",aum:17.3,flow:-3.4,meet:150,advChange:true,tickets:2,life:"Retirement planned",migrated:false},
+ {id:"H-1186",firm:"Willow Advisors",adv:"Advisor 07",aum:4.4,flow:0.4,meet:88,advChange:true,tickets:0,life:"",migrated:false},
+ {id:"H-2560",firm:"Hawthorn core",adv:"Advisor 03",aum:9.9,flow:-9.2,meet:45,advChange:false,tickets:0,life:"",migrated:true},
+ {id:"H-0702",firm:"Larch Financial",adv:"Advisor 11",aum:2.8,flow:-0.5,meet:205,advChange:true,tickets:1,life:"",migrated:false},
+ {id:"H-3051",firm:"Tamarack Wealth",adv:"Advisor 10",aum:13.5,flow:2.8,meet:70,advChange:false,tickets:3,life:"Sale of a business",migrated:true},
+ {id:"H-1777",firm:"Sumac Planning",adv:"Advisor 12",aum:7.2,flow:-5.6,meet:182,advChange:false,tickets:0,life:"",migrated:true},
+ {id:"H-2209",firm:"Hawthorn core",adv:"Advisor 01",aum:19.6,flow:-0.8,meet:120,advChange:false,tickets:1,life:"",migrated:true}
+];
+const F=[
+ {name:"Tamarack Wealth",closed:"2025-07-14",hh:410,aum:820,mig:100,rep:100,ret:96.8},
+ {name:"Sumac Planning",closed:"2025-11-03",hh:265,aum:540,mig:94,rep:97,ret:95.1},
+ {name:"Willow Advisors",closed:"2026-02-09",hh:330,aum:910,mig:71,rep:82,ret:92.4},
+ {name:"Larch Financial",closed:"2026-05-18",hh:190,aum:615,mig:38,rep:55,ret:97.9},
+ {name:"Rowan Capital",closed:"2026-08-24",hh:240,aum:705,mig:12,rep:20,ret:99.2}
+];
+const SIG=[
+ {k:"flow",label:"Net outflow over 5% in 90 days",w:30,test:h=>h.flow<-5,val:h=>h.flow.toFixed(1)+"%"},
+ {k:"meet",label:"No meeting in 180+ days",w:20,test:h=>h.meet>=180,val:h=>h.meet+" days"},
+ {k:"adv",label:"Advisor change in last 12 months",w:20,test:h=>h.advChange,val:h=>h.advChange?"yes":"no"},
+ {k:"tix",label:"Three or more service tickets in 90 days",w:10,test:h=>h.tickets>=3,val:h=>h.tickets+" tickets"},
+ {k:"mig",label:"Account migration still pending",w:10,test:h=>!h.migrated,val:h=>h.migrated?"done":"pending"},
+ {k:"life",label:"Liquidity or life event noted in CRM",w:10,test:h=>!!h.life,val:h=>h.life||"none"}
+];
+const short={flow:"Outflow",meet:"Meeting gap",adv:"New advisor",tix:"Service",mig:"Migration",life:"Event"};
+const approved={};let sel="H-1042";
+const today=Date.parse("2026-10-16");
+const fmt=(n,d=1)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const score=h=>SIG.reduce((s,g)=>s+(g.test(h)?g.w:0),0);
+const tier=s=>s>=50?["High","p-high"]:s>=30?["Watch","p-watch"]:["Stable","p-ok"];
+
+function strip(){
+  const sc=H.map(h=>({h,s:score(h)}));
+  const high=sc.filter(x=>x.s>=50), watch=sc.filter(x=>x.s>=30&&x.s<50);
+  const atRisk=high.reduce((a,x)=>a+x.h.aum,0);
+  const n=Object.keys(approved).length;
+  document.getElementById("strip").innerHTML=
+   `<div class="stat"><span class="eyebrow">Platform assets</span><b>$6.4B</b><small>3,900 households · illustrative platform total; the queue below is 14 of them</small></div>
+    <div class="stat"><span class="eyebrow">High tier</span><b>${high.length}</b><small>$${fmt(atRisk)}M of assets</small></div>
+    <div class="stat"><span class="eyebrow">Watch tier</span><b>${watch.length}</b><small>review within 30 days</small></div>
+    <div class="stat"><span class="eyebrow">Briefs approved</span><b>${n}</b><small>of ${high.length+watch.length} flagged</small></div>
+    <div class="stat"><span class="eyebrow">Firms integrating</span><b>${F.filter(f=>f.mig<100).length} of ${F.length}</b><small>not yet fully migrated</small></div>`;
+}
+function rows(){
+  const list=H.map(h=>({h,s:score(h)})).sort((a,b)=>b.s-a.s||b.h.aum-a.h.aum);
+  document.getElementById("rows").innerHTML=list.map(({h,s})=>{
+    const [t,c]=tier(s);
+    const chips=SIG.filter(g=>g.test(h)).map(g=>`<span class="chip">${short[g.k]}</span>`).join("");
+    return `<tr tabindex="0" data-id="${h.id}" class="${h.id===sel?"sel":""}"><td class="mono">${h.id}${approved[h.id]?' ✓':''}</td><td>${h.firm}</td><td class="num">${fmt(h.aum)}</td><td><div class="chips">${chips||'<span class="chip">none</span>'}</div></td><td class="num mono">${s}</td><td><span class="pill ${c}">${t}</span></td></tr>`;
+  }).join("");
+}
+function brief(h){
+  const on=SIG.filter(g=>g.test(h));
+  const pts=[];
+  if(on.find(g=>g.k==="flow"))pts.push(`Net flows of ${h.flow.toFixed(1)}% over 90 days. Ask whether the withdrawals were planned and whether assets are moving elsewhere.`);
+  if(on.find(g=>g.k==="adv"))pts.push(`The household changed advisors in the last year. Reintroduce the team and confirm the service model they expect.`);
+  if(on.find(g=>g.k==="meet"))pts.push(`Last review was ${h.meet} days ago. Offer a full review meeting.`);
+  if(on.find(g=>g.k==="tix"))pts.push(`${h.tickets} service tickets in 90 days. Check each is closed before the meeting and acknowledge the friction.`);
+  if(on.find(g=>g.k==="mig"))pts.push(`Account migration to the platform custodian is pending. Explain the timeline and what changes for the household.`);
+  if(h.life)pts.push(`CRM notes: ${h.life.toLowerCase()}. Prepare planning options relevant to the event.`);
+  if(!pts.length)pts.push("No active signals. Routine service.");
+  return `Household ${h.id} · ${h.firm} · ${h.adv}\nAssets: $${fmt(h.aum)}M\n\nWhy this household is flagged\n${pts.map((p,i)=>`${i+1}. ${p}`).join("\n")}\n\nSuggested next step\nAdvisor call within 10 business days, then a review meeting. Log the outcome in the CRM.`;
+}
+function detail(){
+  const h=H.find(x=>x.id===sel), s=score(h), [t,c]=tier(s);
+  const done=approved[h.id];
+  document.getElementById("detail").innerHTML=`
+   <div class="eyebrow">Household detail</div>
+   <h3>${h.id} <span class="pill ${c}" style="vertical-align:4px">${t} · ${s}</span></h3>
+   <dl class="kv"><dt>Firm</dt><dd>${h.firm}</dd><dt>Advisor</dt><dd>${h.adv}</dd><dt>Assets</dt><dd>$${fmt(h.aum)}M</dd></dl>
+   <ul class="sig">${SIG.map(g=>`<li><span>${g.test(h)?"● ":"○ "}${g.label}${g.test(h)?` <b class="mono">+${g.w}</b>`:""}</span><span>${g.val(h)}</span></li>`).join("")}</ul>
+   <div class="brief-label"><span class="eyebrow">Draft meeting brief</span><span class="tag t-mock">draft · advisor review required</span></div>
+   <div class="brief" id="briefText" contenteditable="${done?"false":"true"}" aria-label="Draft brief, editable">${brief(h).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>
+   <div class="actions">
+     <button class="btn" id="approve" ${done?"disabled":""}>${done?"Approved":"Approve for advisor"}</button>
+     <button class="btn ghost" id="copy">Copy brief</button>
+   </div>
+   <p class="status" id="dstatus">${done?"Approved and logged for compliance review. No client contact is made from this page.":"Edit the draft if needed, then approve. Approval is held in this page only."}</p>`;
+  document.getElementById("approve").onclick=()=>{approved[h.id]=true;strip();rows();detail();};
+  document.getElementById("copy").onclick=()=>{
+    const txt=document.getElementById("briefText").innerText;
+    const st=document.getElementById("dstatus");
+    const fb=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("briefText"));const s=getSelection();s.removeAllRanges();s.addRange(r);st.textContent="Copy is blocked here; the brief is selected so you can copy it.";};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>st.textContent="Brief copied.").catch(fb);else fb();
+  };
+}
+function weights(){
+  document.getElementById("weights").innerHTML=SIG.map(g=>`<div class="w"><label for="w-${g.k}">${g.label}</label><input id="w-${g.k}" type="range" min="0" max="40" step="5" value="${g.w}"><output class="mono" id="o-${g.k}">${g.w}</output></div>`).join("");
+  SIG.forEach(g=>{document.getElementById("w-"+g.k).oninput=e=>{g.w=+e.target.value;document.getElementById("o-"+g.k).textContent=g.w;render();};});
+}
+function firms(){
+  document.getElementById("firms").innerHTML=F.map(f=>{
+    const days=Math.round((today-Date.parse(f.closed))/864e5);
+    const late=(days>180&&f.mig<90)||(days>90&&f.mig<50);
+    const st=f.mig===100&&f.rep===100?["Complete","p-ok"]:late?["Behind plan","p-high"]:["On track","p-watch"];
+    const bar=v=>`<div style="display:flex;align-items:center;gap:8px"><div class="bar"><i style="width:${v}%"></i></div><span class="mono">${v}%</span></div>`;
+    return `<tr><td>${f.name}</td><td class="mono">${f.closed}</td><td class="num">${days}</td><td class="num">${f.hh}</td><td class="num">${fmt(f.aum,0)}</td><td>${bar(f.mig)}</td><td>${bar(f.rep)}</td><td class="num">${f.ret.toFixed(1)}%</td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`;
+  }).join("");
+  document.getElementById("firmnote").textContent="Behind plan = under 50% migrated after 90 days, or under 90% after 180 days. Willow and Larch are behind plan. Willow is the one to watch: eight months in, 71% migrated, and retention has slipped to 92.4%. Its pending households also show up in the retention queue.";
+}
+function value(){
+  const sr=+document.getElementById("saveRate").value, fee=+document.getElementById("feeBps").value, m=+document.getElementById("multiple").value;
+  document.getElementById("saveOut").textContent=sr+"%";document.getElementById("feeOut").textContent=fee;document.getElementById("multOut").textContent=m+"x";
+  const high=H.filter(h=>score(h)>=50).reduce((a,h)=>a+h.aum,0);
+  const kept=high*sr/100, rev=kept*fee/10000*1000, ev=rev*m/1000;
+  document.getElementById("math").innerHTML=
+   `High-tier assets this week  $${fmt(high)}M<br>× share kept              ${sr}%<br>= assets kept              $${fmt(kept,2)}M<br>× fee ${fee} bps             = $${fmt(rev,0)}K revenue a year<br>× ${m}x revenue multiple     = $${fmt(ev,2)}M of value<br><br>One week's queue. A platform that flags a similar set each week would see a larger total, but households and saves overlap week to week, so annualizing this figure would overstate it.`;
+}
+function render(){strip();rows();detail();value();}
+document.getElementById("rows").addEventListener("click",e=>{const tr=e.target.closest("tr");if(tr){sel=tr.dataset.id;rows();detail();}});
+document.getElementById("rows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.id){e.preventDefault();sel=e.target.dataset.id;rows();detail();}});
+["saveRate","feeBps","multiple"].forEach(id=>document.getElementById(id).oninput=value);
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);document.getElementById(b.getAttribute("aria-controls")).hidden=!on;});try{localStorage.setItem("hw-tab",t.id)}catch(e){}}
+tabs.forEach(b=>b.onclick=()=>show(b));
+try{const s=localStorage.getItem("hw-tab");const t=s&&document.getElementById(s);if(t)show(t);}catch(e){}
+weights();firms();render();
+})();
+</script>
+
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>

@@ -1,0 +1,453 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria Plugin Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a field manual. Sticky section bar; quick start; the deal lifecycle as a clickable rail
+   of skills over a state band; a situation picker; a step-through of the state file; reference sections. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --surface-2: #f8faf9;
+  --ink: #14201c; --ink-2: #4a5853; --muted: #6c7974;
+  --line: #d6dedb; --line-2: #e7ecea;
+  --accent: #2443b8; --accent-ink: #1d3796; --accent-soft: #e7ecfa;
+  --state: #1d6b5a; --state-soft: #e2f1ec;
+  --good: #137a3a; --warn: #9a6a00; --crit: #b83232;
+  --good-bg: #e2f3e8; --warn-bg: #fbf0d6; --crit-bg: #fae3e1;
+  --code-bg: #eef2f0;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Charter, "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1513; --surface: #161f1c; --surface-2: #121a17; --ink: #e6ece9; --ink-2: #b6c2bd; --muted: #8e9b96;
+    --line: #2b3733; --line-2: #222c29; --accent: #8aa0f2; --accent-ink: #a9b8f5; --accent-soft: #1d2645;
+    --state: #6cc9ae; --state-soft: #143028; --good: #5fd08a; --warn: #f0c060; --crit: #ef7b7b;
+    --good-bg: #133222; --warn-bg: #36290d; --crit-bg: #3d1a1a; --code-bg: #1c2623; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #161f1c; --surface-2: #121a17; --ink: #e6ece9; --ink-2: #b6c2bd; --muted: #8e9b96;
+  --line: #2b3733; --line-2: #222c29; --accent: #8aa0f2; --accent-ink: #a9b8f5; --accent-soft: #1d2645;
+  --state: #6cc9ae; --state-soft: #143028; --good: #5fd08a; --warn: #f0c060; --crit: #ef7b7b;
+  --good-bg: #133222; --warn-bg: #36290d; --crit-bg: #3d1a1a; --code-bg: #1c2623; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-display); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 72px; display: grid; gap: 56px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; font-family: var(--font-display); }
+h1 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.1; }
+h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.005em; }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-size: 14px; font-weight: 600; }
+p { margin: 0; }
+.prose { font-family: var(--font-body); font-size: 16px; color: var(--ink-2); max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+code { background: var(--code-bg); border-radius: 3px; padding: 1px 5px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* sticky nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.nav-inner { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 6px 18px; align-items: center; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav b { font-size: 13px; white-space: nowrap; margin-right: 6px; }
+.nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.nav a:hover { color: var(--accent); }
+
+header { display: grid; gap: 16px; padding-top: 40px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fact { font-family: var(--font-mono); font-size: 12.5px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; color: var(--ink-2); }
+section { display: grid; gap: 18px; scroll-margin-top: 64px; }
+.sec-head { display: grid; gap: 6px; }
+
+/* quick start */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; counter-reset: s; }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 8px; align-content: start; counter-increment: s; }
+.steps li::before { content: "Step " counter(s); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.steps p { font-family: var(--font-body); font-size: 14.5px; color: var(--ink-2); }
+.snippet { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 6px; background: var(--code-bg); overflow: hidden; min-width: 0; }
+.snippet pre { margin: 0; padding: 8px 10px; font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; word-break: break-word; flex: 1; min-width: 0; }
+.copy { border: 0; border-left: 1px solid var(--line); background: var(--surface); font-size: 12px; padding: 0 10px; color: var(--ink-2); white-space: nowrap; }
+.copy:hover { color: var(--accent); }
+.callout { border-left: 3px solid var(--state); background: var(--state-soft); padding: 12px 14px; border-radius: 0 6px 6px 0; font-size: 14px; color: var(--ink); max-width: 80ch; }
+
+/* lifecycle map */
+.map { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+.rail-scroll { overflow-x: auto; }
+.rail { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; min-width: 780px; }
+.stage { display: grid; gap: 8px; align-content: start; }
+.stage-h { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); padding-bottom: 6px; display: flex; justify-content: space-between; }
+.stage-h span:last-child { color: var(--line); }
+.sk { text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; display: grid; gap: 2px; }
+.sk:hover { border-color: var(--accent); }
+.sk[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.sk b { font-size: 13.5px; font-weight: 600; }
+.sk span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.band { min-width: 780px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; background: var(--state-soft); border: 1px solid var(--state); border-radius: 6px; padding: 10px 12px; }
+.band .sk { background: var(--surface); }
+.band p { font-size: 13px; color: var(--ink-2); }
+.top-row { min-width: 780px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.top-row p { font-size: 13px; color: var(--muted); }
+.detail { border-top: 1px solid var(--line-2); padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 28px; }
+@media (max-width: 820px) { .detail { grid-template-columns: 1fr; } }
+.detail-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.detail-head .id { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.kv { display: grid; gap: 4px; align-content: start; }
+.kv h4 { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.kv p, .kv li { font-family: var(--font-body); font-size: 14.5px; color: var(--ink-2); }
+.kv ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+.tag { font-family: var(--font-mono); font-size: 11.5px; border-radius: 3px; padding: 1px 6px; border: 1px solid var(--line); color: var(--ink-2); background: var(--surface); }
+.next { display: flex; flex-wrap: wrap; gap: 6px; }
+.next button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; }
+.next button:hover { border-color: var(--accent); color: var(--accent); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.card p { font-family: var(--font-body); font-size: 14.5px; color: var(--ink-2); }
+.never { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px 24px; }
+.never li { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-family: var(--font-body); font-size: 15px; color: var(--ink-2); }
+.never li::before { content: "✕"; font-family: var(--font-display); color: var(--crit); font-weight: 600; }
+.tree { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; overflow-x: auto; white-space: pre; color: var(--ink); }
+.tree .c { color: var(--muted); }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 16px; }
+details + details { margin-top: 8px; }
+summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 14.5px; }
+details[open] summary { border-bottom: 1px solid var(--line-2); }
+details > div { padding: 12px 0 16px; font-family: var(--font-body); font-size: 15px; color: var(--ink-2); display: grid; gap: 8px; max-width: 76ch; }
+/* statuses */
+.status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.status-grid .card .chip { justify-self: start; }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+.toast { font-size: 12px; color: var(--good); }
+
+.cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.chip { display: inline-flex; gap: 5px; align-items: center; font-family: var(--font-mono); font-size: 12px; font-weight: 500; border-radius: 999px; padding: 1px 9px; white-space: nowrap; justify-self: start; }
+.chip i { font-style: normal; }
+.c-committed { background: var(--good-bg); color: var(--good); }
+.c-pending { background: var(--accent-soft); color: var(--accent-ink); }
+.c-blocked { background: var(--crit-bg); color: var(--crit); }
+.statuses { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-family: var(--font-body); font-size: 14.5px; color: var(--ink-2); }
+.status-line { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; color: var(--ink-2); }
+
+/* tabs */
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--surface-2); margin-right: 10px; flex: none; }
+.tabs button { border: 0; background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink-2); }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+body:not([data-view="example"]) .view-example, body:not([data-view="example"]) .nav a.n-example { display: none; }
+body[data-view="example"] .view-guide, body[data-view="example"] .nav a.n-guide { display: none; }
+/* worked example */
+.moments { display: grid; grid-template-columns: repeat(6, minmax(140px, 1fr)); gap: 8px; min-width: 840px; }
+.moment { text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; display: grid; gap: 3px; }
+.moment:hover { border-color: var(--accent); }
+.moment[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.moment b { font-size: 13.5px; }
+.moment span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.moment .mono { font-size: 11.5px; color: var(--muted); }
+.rec-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; border-top: 1px solid var(--line-2); padding-top: 14px; }
+.rec-head h3 { font-size: 16px; }
+.rec-head .chat { font-family: var(--font-body); font-size: 14px; color: var(--ink-2); }
+.rec { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .rec { grid-template-columns: 1fr; } }
+.rec h4 { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.ledger { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ledger td { padding: 6px 6px 6px 0; border-top: 1px solid var(--line-2); vertical-align: top; }
+.ledger tr:first-child td { border-top: 0; }
+.ledger .id { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.ledger td, .ledger b { overflow-wrap: anywhere; }
+.rec > div { min-width: 0; overflow: hidden; }
+.ledger .note { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+.ledger tr.changed td { background: var(--accent-soft); }
+.v { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.v-untested { background: var(--code-bg); color: var(--muted); }
+.v-corroborated { background: var(--accent-soft); color: var(--accent-ink); }
+.v-validated { background: var(--good-bg); color: var(--good); }
+.v-disproven { background: var(--crit-bg); color: var(--crit); }
+.v-contested { background: var(--warn-bg); color: var(--warn); }
+.v-current { background: var(--good-bg); color: var(--good); }
+.v-stale { background: var(--warn-bg); color: var(--warn); }
+.v-superseded { background: var(--code-bg); color: var(--muted); }
+.v-frozen { background: var(--state-soft); color: var(--state); }
+.olist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.olist li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+.olist .mono { font-size: 12px; }
+.olist .note { font-size: 12px; color: var(--muted); display: block; }
+.olist li.changed { background: var(--accent-soft); border-radius: 4px; padding: 2px 4px; margin: -2px -4px; }
+.rw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; border-top: 1px solid var(--line-2); padding-top: 14px; }
+@media (max-width: 900px) { .rw { grid-template-columns: 1fr; } }
+.rw h4 { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.rw ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; font-family: var(--font-body); font-size: 14px; color: var(--ink-2); }
+.rw .said { font-family: var(--font-body); font-size: 14px; background: var(--code-bg); border-radius: 6px; padding: 8px 10px; color: var(--ink-2); }
+.arch-scroll { overflow-x: auto; }
+.arch { width: 100%; min-width: 860px; height: auto; display: block; color: var(--ink-2); }
+.arch rect { fill: var(--surface-2); stroke: var(--line); }
+.arch text { fill: var(--ink); }
+.a-skill rect { fill: var(--surface); }
+.a-tool rect { fill: var(--state-soft); stroke: var(--state); }
+.a-store rect { fill: var(--surface-2); }
+.a-file rect { fill: var(--surface); }
+.a-arrow path { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.a-mono { font-family: var(--font-mono); font-size: 11.5px; }
+.a-small, .a-note { font-size: 11.5px; fill: var(--muted) !important; }
+.rw code, .rec-head code { font-size: 12.5px; }
+.v-misleading { background: color-mix(in srgb, var(--warn-bg) 45%, var(--crit-bg)); color: color-mix(in srgb, var(--warn) 45%, var(--crit)); }
+.v-archived { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.callout .go { background: var(--accent); color: var(--surface); border: 0; border-radius: 999px; padding: 6px 14px; font-size: 13.5px; margin-top: 8px; }
+.callout .go:hover { filter: brightness(1.08); }
+#see-it { border-left-color: var(--accent); background: var(--accent-soft); padding: 14px 16px; font-size: 15px; }
+.linklike { border: 0; background: transparent; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+<nav class="nav" aria-label="Sections">
+  <div class="nav-inner">
+    <b>Vistria plugin</b>
+    <div class="tabs" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="example" aria-pressed="false">Worked example</button></div>
+    <a class="n-guide" href="#start">Quick start</a>
+    <a class="n-guide" href="#map">Workflow</a>
+    <a class="n-guide" href="#record">The record</a>
+    <a class="n-guide" href="#rules">Ground rules</a>
+    <a class="n-guide" href="#faq">Questions</a>
+    <a class="n-example" href="#example">Six moments</a>
+    <a class="n-example" href="#arch">Where it lives</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">User guide &middot; vistria-pe v1.11.0</div>
+    <h1>Vistria Plugin Guide</h1>
+    <p class="prose">Vistria's private equity workflow as connected Claude skills across healthcare, knowledge and learning, and financial services, from the first teaser through IC, ownership and exit. Every skill reads and updates one shared record per deal, so each step builds on the last.</p>
+    <div class="facts"><span class="fact">26 skills</span><span class="fact">2 commands</span><span class="fact">1 record per deal</span></div>
+    <div class="callout view-guide" id="see-it"><div><b>See it on one deal.</b> Six moments of Project Wren, from the first screen to the IC decision, showing what the record holds at each step.</div><button class="go" type="button" data-go="example">Open the worked example &rarr;</button></div>
+    <p class="view-example"><button class="linklike" type="button" data-go="guide">&larr; Back to the guide</button></p>
+  </header>
+
+  <section id="start" aria-labelledby="h-start" class="view-guide">
+    <div class="sec-head">
+      <div class="eyebrow">Quick start</div>
+      <h2 id="h-start">Three steps to a first screen</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>Start a record</h3><p>With the plugin installed, open a session with a working folder and create the deal record.</p><div class="snippet"><pre>/vistria-new-deal Project Northbridge</pre><button class="copy" type="button">Copy</button></div></li>
+      <li><h3>Screen it</h3><p>Attach the teaser or CIM and ask for a screen. Findings are saved to the record. If an NDA came with the teaser, mark it up now.</p><div class="snippet"><pre>Screen the attached Project Northbridge teaser for Vistria.</pre><button class="copy" type="button">Copy</button></div></li>
+      <li><h3>Check where it stands</h3><p>See the stage, open questions, out-of-date work and the suggested next skill.</p><div class="snippet"><pre>/vistria-state-status deal-project-northbridge</pre><button class="copy" type="button">Copy</button></div></li>
+    </ol>
+  </section>
+
+  <section id="map" aria-labelledby="h-map" class="view-guide">
+    <div class="sec-head">
+      <div class="eyebrow">Workflow</div>
+      <h2 id="h-map">The deal lifecycle, skill by skill</h2>
+      <p class="prose">Select a skill to see when to use it, what you get and an example prompt. Choose the sector skill by the company's economic model, not its label. Not sure where to start? Use strategy and routing.</p>
+    </div>
+    <div class="map">
+      <div class="rail-scroll">
+        <div class="top-row" id="top-row"></div>
+        <div class="rail" id="rail" style="margin-top:12px"></div>
+        <div class="band" id="band" style="margin-top:12px"></div>
+      </div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="record" aria-labelledby="h-record" class="view-guide">
+    <div class="sec-head">
+      <div class="eyebrow">How the record works</div>
+      <h2 id="h-record">One record, three ideas</h2>
+    </div>
+    <div class="cards3">
+      <div class="card"><h3>Work builds on itself</h3><p>Every skill reads the deal record first and writes its findings back: it drafts the update from the live record, previews it with a dry run, then saves. When evidence changes, earlier work that relied on it is flagged out of date, with the reason. Figures that drive a decision are computed in code, and every brief is audited against the record. Every save is sealed, so an edit made outside the tool is caught before anything else is saved, and <code>verify</code> checks a synced copy.</p></div>
+      <div class="card"><h3>Claims are graded by evidence</h3><p>CIMs, banker decks and management models can only corroborate. A claim is validated or disproven only by a source of record or independent work; seller-commissioned work can contradict the seller but never validate the seller's figures. A figure true only under a condition that does not hold (adjusted EBITDA true only on a pro forma basis that counts district or payer contracts not yet live) is graded misleading. Firm criteria come only from you, set once and read by the engine and every calculator.</p></div>
+      <div class="card"><h3>The closing case is frozen at IC</h3><p>Final IC approval locks the approved case, with every plan version kept as a baseline, impact measures included; a pass or decline is frozen the same way. After close, ownership moves to a separate portfolio record where actuals are compared with each plan version rather than written over it: the variance bridge phases each version by month and the covenant calculator shows the headroom quarter by quarter.</p></div>
+    </div>
+    <div class="card"><h3>Save messages</h3>
+      <div class="statuses">
+        <span class="chip c-committed"><i>&#10003;</i>committed</span><span>Saved to the record; the tool prints the version and the integrity line.</span>
+        <span class="chip c-pending"><i>&#9684;</i>pending_commit</span><span>Analysis done, shown in full, not saved.</span>
+        <span class="chip c-blocked"><i>&#10005;</i>blocked</span><span>A check failed and nothing was saved; the message says why. Fix the record, never the guard.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules" aria-labelledby="h-rules" class="view-guide">
+    <div class="sec-head">
+      <div class="eyebrow">Ground rules</div>
+      <h2 id="h-rules">What the plugin will not do</h2>
+    </div>
+    <ul class="never">
+      <li><span>Treat a management or banker claim as fact. It stays a claim until stronger evidence supports it.</span></li>
+      <li><span>Invent Vistria's allocations, return hurdles, leverage limits, check sizes or impact scores. Set them once with <code>criteria set</code>; <code>criteria show</code> prints what you gave.</span></li>
+      <li><span>Let the upside case set the price, or treat conditions to invest as a way to close a returns gap. Conditions protect a deal that already works.</span></li>
+      <li><span>Pick the LBO's entry multiple for you. Valuation shows a low / mid / high range and asks; if you don't answer, the midpoint runs and is labelled a default.</span></li>
+      <li><span>Record a recommendation as a decision. Decisions, a pass included, need who decided, under what authority and when.</span></li>
+      <li><span>Count a planned saving in a key EBITDA figure before it is realized.</span></li>
+      <li><span>Present case weights as known; they are proposals until the deal team sets them.</span></li>
+      <li><span>Let impact outcomes stand in for returns, or returns for outcomes.</span></li>
+      <li><span>Render a brief with figures it cannot trace, without saying so. The numbers audit line is on every brief.</span></li>
+      <li><span>Change the closing case after IC, or say something was saved when it was not.</span></li>
+    </ul>
+  </section>
+
+  <section id="faq" aria-labelledby="h-faq" class="view-guide">
+    <div class="sec-head">
+      <div class="eyebrow">Questions</div>
+      <h2 id="h-faq">Common questions</h2>
+    </div>
+    <div>
+      <details><summary>Do I have to run every skill for every deal?</summary><div><p>No. Skip or reorder steps when the deal calls for it. Strategy and routing suggests the next one.</p></div></details>
+      <details><summary>Why did an earlier analysis turn "stale"?</summary><div><p>Something it relied on was revised: a claim regraded, a case weight changed, a figure superseded. The reason is on the stale flag. Rerun the skill to refresh it; the old brief stays, superseded, not edited.</p></div></details>
+      <details><summary>What are exceptions and evidence notices?</summary><div><p>An exception is a check the record failed: work resting on a disproven or misleading claim, or a case outside your criteria. Each is listed by code and accepted one at a time, with who accepted it and why. Notices that conclusions rest on evidence not yet validated are one line in status, not one per claim; once the IC or deal team has seen them, they are acknowledged together.</p></div></details>
+      <details><summary>What is the usual order on a live deal?</summary><div><p>Deal screen on the teaser, with the NDA markup that arrives with it; both check the target against Vistria's current portfolio, and any overlap is a question for the deal team, not a finding. Then the screen refresh on the CIM, management checkpoint 1, the valuation range (it asks which multiple to carry), the diligence plan, and VDR intelligence as files arrive, with QoE review, commercial diligence and sector economics. Then management checkpoint 2, underwriting plus impact and policy, purchase agreement issues, downside, IC challenger, management checkpoint 3 and the IC memo. Then freeze (IC approval), close and onboarding.</p></div></details>
+      <details><summary>How is the IC recommendation reached?</summary><div><p>From six tests, not from a price someone has already chosen: thesis validated by evidence, unvalidated risks mitigable or small, conviction in the value-creation plan, margin of safety in price, a range of outcomes with a downside near 1.0x, and price against the market. Impact and policy pillars are graded the same way: a sized, remediable funding or policy exposure is mitigable; an unbounded one breaks the thesis. The memo lands on one of four calls: Pursue, Pursue at our price, Pass with triggers to come back, or Pass, and states a walk-away price beside the market range from valuation. Expected value across cases comes from <code>scenario_ev.py</code> on weights the deal team sets. The memo recommends; the decision is the IC's.</p></div></details>
+      <details><summary>How are approval, close and a pass recorded?</summary><div><p>Tell Claude the decision exactly as made. <code>freeze --intake</code> lists what the snapshot will store (the decision word for word, who decided, the authority, the date, the conditions, the reserve decision and the policy exceptions accepted) with what the record already knows, and writes nothing, so Claude asks for the rest and fills in nothing itself. <code>freeze</code> records the IC approval and moves the deal to approved; at close, each condition is marked complete or waived and <code>close</code> checks the conditions precedent before the deal moves to closed. The portfolio record then carries the closing case and every plan version read-only.</p><p>A pass or decline is a decision too: <code>freeze --outcome pass</code> (or <code>decline</code>) freezes it like an approval and moves the deal to passed; <code>close</code> and <code>init-portfolio</code> refuse it. If the deal comes back, its approval names the pass with <code>--supersedes-pass</code>. A pass recorded after an approval, on an add-on or a follow-on investment, is a follow-on and keeps the stage.</p><p>After <code>init-portfolio</code>, <code>cleanup</code> on the ownership record lists the diligence-only questions, actions and conditions that nothing uses, keeps the IC follow-ups, and prints the patch that would withdraw them; nothing is withdrawn until you confirm.</p></div></details>
+      <details><summary>How is the base case built?</summary><div><p>Driver by driver from the latest run rate: market growth, share gain the company has shown, the ramp of sites, programs or contracts already open or signed, and price. A capacity-limited base is capped at a demand build, and year 1 is reconciled to the latest quarter. When a growth driver rests only on management's evidence, a management ramp case sits beside the base, tested against the capacity the company states. Price claims are tested against the company's own price history: net revenue per unit and published rates in healthcare, tuition and contract-rate history in knowledge and learning, fee-rate or take-rate history in financial services.</p></div></details>
+      <details><summary>Can I give it Vistria's criteria?</summary><div><p>Yes, and only you can. State them once: <code>vistria_state.py criteria set target_moic=2.5 target_irr=0.20 hold_years=5 max_entry_leverage=5.5 no_multiple_expansion=true --basis "who said it, when"</code>. That writes <code>vistria-state/firm_criteria.json</code> and every open deal's policy settings (<code>base_moic_min</code>, <code>base_irr_min</code>, <code>max_entry_leverage</code>, <code>entry_multiple_max</code>, <code>equity_check_min</code> / <code>max</code>, <code>min_interest_cover</code>, <code>no_base_multiple_expansion</code>, <code>ebitda_basis_allowed</code>, <code>reprice_pct_threshold</code>); the LBO, scenario and valuation calculators read the same file and say so in their reports. <code>criteria show</code> and <code>check</code> report drift. For normalized EBITDA only, use <code>ebitda_basis_allowed=["qoe_confirmed"]</code>. Without criteria, the LBO report says none were applied and the framework tests read "no target given".</p></div></details>
+      <details><summary>Which sector skill do I use?</summary><div><p>Choose by economic model, not the company's label. A school clinical staffing company may need learning economics plus a healthcare capacity check. Credit, preferred-security and property deals are flagged by strategy and routing for specialist underwriting outside this stack, which is built for Flagship operating-company equity.</p></div></details>
+      <details><summary>Can I use it in a plain chat without a folder?</summary><div><p>Yes, for analysis. Each skill returns its findings and the update it would have saved, marked pending_commit. Apply those updates later in a session with a folder.</p></div></details>
+      <details><summary>What if the record file is edited outside the tool?</summary><div><p>Every save seals the record with a fingerprint chained to the previous version. <code>check</code> catches an edit made outside the tool, and saves stop until you confirm the edit; Claude never confirms it for you. Just before writing, the tool re-reads the file and blocks if another session or a sync client changed it. A record from an earlier engine reads unsealed until its next save. After a save to a synced folder, <code>verify</code> checks that your copy matches the record.</p></div></details>
+      <details><summary>Which skills produce Word files?</summary><div><p>NDA markup returns a tracked-changes Word file with comments, and purchase agreement issues returns a Word issues list. Both are starting positions for counsel, not legal advice. Replace the standard buyer-side positions with Vistria's own precedents when you have them.</p></div></details>
+      <details><summary>Is anything sent outside Claude?</summary><div><p>Records stay in your working folder and the HTML briefs load no fonts or scripts from the web. Skills may search the web for current funding, reimbursement, regulatory or market facts and cite them with dates. Load only material you are permitted to share with Claude; PHI, student records and consumer financial data go in de-identified or under the governing agreement.</p></div></details>
+    </div>
+  </section>
+
+  <section id="example" aria-labelledby="h-example" class="view-example">
+    <div class="sec-head">
+      <div class="eyebrow">Worked example</div>
+      <h2 id="h-example">Watch a deal move through the record</h2>
+      <p class="prose">One fictional deal, six moments from a real run of the plugin: the record as it stood after each step, with the same claims, figures and outputs, so you can see what each step read, what it wrote, and what the record did on its own.</p>
+      <p class="prose">Project Wren is a synthetic K-12 services deal used to test the plugin; every number is invented. The run had 17 steps; six are shown.</p>
+    </div>
+    <div class="map">
+      <div class="rail-scroll"><div class="moments" id="moments"></div></div>
+      <div class="rec-head" id="rec-head"></div>
+      <div class="rec" id="rec"></div>
+      <div class="rw" id="rw"></div>
+      <div class="callout" id="why"></div>
+    </div>
+    <div class="cards3">
+      <div class="card"><h3>What will persist</h3><p>Each step can run in a new chat with no memory of the one before. A later step knows which seller figures were disproven, what the normalized figure is and which source proved it, because it reads the record first. Nothing is pasted between chats.</p></div>
+      <div class="card"><h3>What the record does by itself</h3><p>When a QoE step disproves claims, the screen built on them is marked stale with the reason. When the deal team changes the case weights, the first LBO goes stale and is refreshed under a new id that points back at the old one. Nobody edits an old output in place.</p></div>
+      <div class="card"><h3>What a reader can check</h3><p>Every brief carries its state version, its evidence limits and a numbers-audit line (figures traced to a record, a calculator or a cited source). Every save is sealed, the freeze hashes the closing case, and ownership compares actuals with every plan version rather than writing over them.</p></div>
+    </div>
+    <div class="map" id="arch">
+      <div class="sec-head"><h3>Where it all lives</h3><p class="prose">Skills never talk to each other. They talk to the state tool (<code>vistria_state.py</code>), which keeps one record per deal in your working folder (<code>vistria-state/</code>) and writes the views and briefs beside it.</p></div>
+      <div class="arch-scroll">
+      <svg class="arch" viewBox="0 0 980 340" role="img" aria-label="Skills read and write the record through the state tool; the record lives in the working folder with its history, views and briefs">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+        <g font-family="var(--font-display)" font-size="13">
+          <g class="a-skill"><rect x="20" y="40" width="190" height="34" rx="6"/><text x="115" y="62" text-anchor="middle">Deal screen</text></g>
+          <g class="a-skill"><rect x="20" y="84" width="190" height="34" rx="6"/><text x="115" y="106" text-anchor="middle">QoE review</text></g>
+          <g class="a-skill"><rect x="20" y="128" width="190" height="34" rx="6"/><text x="115" y="150" text-anchor="middle">Underwriting and LBO</text></g>
+          <g class="a-skill"><rect x="20" y="172" width="190" height="34" rx="6"/><text x="115" y="194" text-anchor="middle">Scenarios, memo, state</text></g>
+          <g class="a-skill"><rect x="20" y="216" width="190" height="34" rx="6"/><text x="115" y="238" text-anchor="middle">Portfolio review, board prep</text></g>
+          <text x="115" y="280" text-anchor="middle" class="a-note">26 skills, each in its own chat</text>
+          <g class="a-arrow"><path d="M212 57 C 255 57, 255 145, 288 145" marker-end="url(#ah)"/><path d="M212 101 C 255 101, 255 145, 288 145" marker-end="url(#ah)"/><path d="M212 145 L288 145" marker-end="url(#ah)"/><path d="M212 189 C 255 189, 255 145, 288 145" marker-end="url(#ah)"/><path d="M212 233 C 255 233, 255 145, 288 145" marker-end="url(#ah)"/></g>
+          <g class="a-tool"><rect x="290" y="86" width="262" height="118" rx="8"/><text x="421" y="110" text-anchor="middle" font-weight="600">The state tool</text><text x="421" y="131" text-anchor="middle" font-size="12">checks every save before it is written</text><text x="421" y="149" text-anchor="middle" font-size="12">computes verdicts and stale flags</text><text x="421" y="167" text-anchor="middle" font-size="12">freezes IC decisions, a pass included</text><text x="421" y="190" text-anchor="middle" class="a-small">one tool, shared by all 26 skills</text></g>
+          <g class="a-arrow"><path d="M554 128 L600 128" marker-end="url(#ah)"/><path d="M600 162 L554 162" marker-end="url(#ah)"/></g>
+          <text x="577" y="118" text-anchor="middle" class="a-small">patch</text><text x="577" y="180" text-anchor="middle" class="a-small">record</text>
+          <g class="a-store"><rect x="602" y="18" width="376" height="310" rx="8"/><text x="622" y="42" font-weight="600">Your working folder</text>
+            <g class="a-file"><rect x="622" y="58" width="336" height="38" rx="5"/><text x="634" y="74">The deal record</text><text x="634" y="89" class="a-small">one per deal, sealed, versioned on every save</text></g>
+            <g class="a-file"><rect x="622" y="104" width="336" height="38" rx="5"/><text x="634" y="120">History</text><text x="634" y="135" class="a-small">every version kept, nothing overwritten</text></g>
+            <g class="a-file"><rect x="622" y="150" width="336" height="38" rx="5"/><text x="634" y="166">Firm criteria</text><text x="634" y="181" class="a-small">set once, read by the engine and every calculator</text></g>
+            <g class="a-file"><rect x="622" y="196" width="336" height="38" rx="5"/><text x="634" y="212">Readable views</text><text x="634" y="227" class="a-small">HTML and Markdown, derived from the record</text></g>
+            <g class="a-file"><rect x="622" y="242" width="336" height="38" rx="5"/><text x="634" y="258">The portfolio record</text><text x="634" y="273" class="a-small">after close; every plan version carried read-only</text></g>
+            <text x="622" y="302" class="a-small">Each skill's brief is saved beside the record and registered</text>
+            <text x="622" y="318" class="a-small">in it with what it depends on.</text>
+          </g>
+        </g>
+      </svg>
+      </div>
+    </div>
+  </section>
+
+  <footer>Vistria plugin guide for vistria-pe 1.11.0, prepared by JD Elder. An unofficial workflow, not Vistria policy; example deals are fictional.</footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const CFG = {"SKILLS": {"strategy-and-routing": {"name": "Strategy and routing", "stage": "start", "blurb": "Platform, mandate and next skill", "when": "Platform or mandate fit is unclear, you are preparing for a meeting, or you need to pick the right workflow.", "get": ["Platform and sector routing, with the working assumption stated", "Public mandate versus what is unknown", "The specialist skills to use and sources to refresh", "The usual deal path, from teaser and NDA through freeze, close and onboarding"], "prompt": "Which Vistria skills should I use for Project Northbridge, and is it Flagship equity?", "next": ["deal-screen", "nda-markup", "industry-analysis"]}, "deal-portfolio-state": {"name": "Deal and portfolio state", "stage": "state", "blurb": "The record underneath everything", "when": "You need to start, import, update or reconcile a record, set firm criteria, record IC approval or a pass, close the deal, or start ownership tracking.", "get": ["A saved, versioned record with sources and an update log, headed by the deal's platform and fund (verified, or Unknown)", "Outputs marked stale or blocked, directly and through other outputs", "draft, apply --dry-run with lint, and criteria set for the firm's thresholds, read by every calculator", "Approval with freeze, then close, which checks the conditions precedent", "Immutable snapshots of actual decisions"], "prompt": "Import the attached deal-state document into the Northbridge record, keeping its IDs.", "next": ["portfolio-onboarding-vcp"]}, "industry-analysis": {"name": "Industry analysis", "stage": "sourcing", "blurb": "Sector view, or a market map", "when": "Building a thesis in healthcare, knowledge and learning, or financial services; or, in market-map mode, when you need named targets, competitors, owners or add-ons.", "get": ["Funded market, not need alone", "Profit pools, policy exposure and AI disruption", "Winning and losing business models", "Market-map mode: a sourced company table with ownership confidence, clusters and whitespace, a portfolio overlap check, and limits on coverage stated"], "prompt": "Build a Vistria thesis on school-based clinical staffing, then map the providers with dated ownership evidence.", "next": ["deal-screen"]}, "deal-screen": {"name": "Deal screen", "stage": "sourcing", "blurb": "Worth partner time?", "when": "A teaser, CIM or banker introduction arrives.", "get": ["PASS, WATCH, PARTNER REVIEW or PRIORITY DILIGENCE", "Public fit on reconciled earnings, with size questions flagged", "Three reasons to invest and three to stop", "A portfolio overlap check against Vistria's current holdings, as a question for the deal team"], "prompt": "Screen Project Northbridge from the attached banker presentation.", "next": ["nda-markup", "valuation", "diligence-architect"]}, "diligence-architect": {"name": "Diligence architect", "stage": "diligence", "blurb": "What could change the decision?", "when": "After a screen or a thesis change.", "get": ["Falsifiable questions ranked by decision sensitivity", "Evidence, owner, timing and threshold for each", "Gates to proceed, reprice, resize, delay or stop"], "prompt": "Design the Northbridge diligence plan and gates.", "next": ["vdr-intelligence", "qoe-review", "commercial-diligence"]}, "vdr-intelligence": {"name": "VDR intelligence", "stage": "diligence", "blurb": "What changed, what conflicts", "when": "Initial or incremental data-room files arrive.", "get": ["A source ledger: copies, drafts and new versions told apart", "Deltas against the record, quantified", "Contradictions with both sides kept"], "prompt": "Run VDR intake on the Northbridge data room and reconcile it to the record.", "next": ["qoe-review", "commercial-diligence", "knowledge-learning-economics"]}, "management-organization": {"name": "Management and organization", "stage": "diligence", "blurb": "Can they execute?", "when": "Management meetings, ownership organization questions or hiring. In diligence it runs at three checkpoints: the CIM read before the first meeting, after the management meeting and diligence calls, and before IC.", "get": ["Evidence of execution, not charisma: what each person said beside what the documents show", "Decision rights across company, board and PRG", "Before IC, a team-versus-plan table for the IC memo, with hires the underwriting does not yet include"], "prompt": "Run the Northbridge management assessment, checkpoint 2, from the attached meeting notes.", "next": ["valuation", "ic-memo"]}, "qoe-review": {"name": "QoE review", "stage": "diligence", "blurb": "Are the earnings real?", "when": "A sell-side or buy-side QoE, an EBITDA bridge, a trial balance, GL detail or monthly balance sheets arrive.", "get": ["Seller add-backs tested and normalized EBITDA set, each item graded verified, corroborated or unsupported", "Revenue timing checked: payer, tuition, Title IV and grants, district contracts, AUM fees, trails", "The NWC series and peg, debt-like items, and what is still unverified"], "prompt": "Test the add-backs in the attached Northbridge sell-side QoE and set normalized EBITDA, the NWC peg and debt-like items.", "next": ["commercial-diligence", "underwriting-lbo", "purchase-agreement-issues"]}, "commercial-diligence": {"name": "Commercial diligence", "stage": "diligence", "blurb": "Does the revenue exist?", "when": "The market needs rebuilding bottom-up, customer, learner, district or client cohorts need measuring, or interviews need synthesizing.", "get": ["Market size rebuilt bottom-up and reconciled to the CIM", "Concentration, retention and cohorts for customers and payers, learners, districts or financial-services clients", "A revenue build by driver and verdicts on the CIM's growth claims"], "prompt": "Rebuild Northbridge's market bottom-up and measure district renewals, rebids and concentration from the data room.", "next": ["knowledge-learning-economics", "underwriting-lbo"]}, "valuation": {"name": "Valuation", "stage": "sector", "blurb": "What is it worth?", "when": "You need a multiple or range to bid, a check on CIM or banker comps, or the entry multiple for the LBO.", "get": ["Public comps, precedents and a basic DCF in a football field", "Implied value on QoE versus seller-adjusted EBITDA, and how much rests on public funding or policy", "A low / mid / high range, then a question: which entry multiple should the LBO use (the midpoint is labelled a default)"], "prompt": "Value Northbridge from comps, precedents and a DCF, and give me the range for the LBO.", "next": ["diligence-architect", "underwriting-lbo"]}, "healthcare-economics": {"name": "Healthcare economics", "stage": "sector", "blurb": "Units, payers, labor, cash", "when": "The company's economics are healthcare services or pharma value chain.", "get": ["Revenue bridged to delivered, authorized and collectible units", "Labor, credentialing and capacity", "Denials, recoupments and cash timing", "Price claims tested against the company's own price history and published rates"], "prompt": "Underwrite Prairie Home Support's hourly service economics.", "next": ["underwriting-lbo"]}, "knowledge-learning-economics": {"name": "Knowledge and learning economics", "stage": "sector", "blurb": "Seats, hours, enrollment, funding", "when": "Education, workforce or learning businesses.", "get": ["Contracted versus paid and delivered units", "Funding, procurement and renewal risk", "Learner outcomes with cohorts and missing follow-up", "A base built driver by driver from the latest run rate and capped at demand; tuition and contract-rate claims tested against the company's own price history"], "prompt": "Reconcile Northbridge's service hours, revenue, seasonality and outcomes.", "next": ["underwriting-lbo", "impact-policy-underwriting"]}, "financial-services-economics": {"name": "Financial services economics", "stage": "sector", "blurb": "Fees, flows, risk borne", "when": "Benefits administration, insurance services, wealth, compliance or lending.", "get": ["Economics classified before modeling", "Revenue from accounts, fees and timing", "Client money kept apart from company cash", "A base from the latest run rate; fee-rate and take-rate claims tested against the company's own price history"], "prompt": "Reconstruct Harbor Ledger's fee revenue and corrected EBITDA.", "next": ["deal-screen"]}, "impact-policy-underwriting": {"name": "Impact and policy", "stage": "sector", "blurb": "Outcomes and funding exposure", "when": "Impact, workforce, access or public funding matters to the case.", "get": ["Outcome-to-economics chain, each link labeled", "Policy scenarios by effective date", "Trade-offs surfaced; no invented VOI score"], "prompt": "Underwrite Northbridge's impact case and district funding exposure.", "next": ["underwriting-lbo", "portfolio-onboarding-vcp"]}, "underwriting-lbo": {"name": "Underwriting and LBO", "stage": "ic", "blurb": "Sources, uses and returns", "when": "You need normalized EBITDA, sources and uses, cases and sponsor returns.", "get": ["A base built driver by driver from the latest run rate, with a management ramp case beside it, tested against the capacity the company states", "Sources and uses reconciled to the dollar from the LBO calculator, with an optional add-on schedule and a stop when a case does not fund itself", "Conditional MOIC and IRR with attribution, grids and breakpoints", "Proposed case weights, expected value across cases (scenario_ev.py) and the walk-away price", "Cash taxes under the interest-deductibility cap when you set it, and MOIC and IRR by exit year"], "prompt": "Build Northbridge sources and uses, conditional returns and the 2027 cash bridge.", "next": ["scenario-downside", "purchase-agreement-issues"]}, "addon-integration": {"name": "Add-on integration", "stage": "ic", "blurb": "Map, integrate, track synergies", "when": "An add-on's trial balance, P&L or QoE arrives, or its Day 1 and 100-day integration needs planning or checking.", "get": ["Add-on accounts mapped to the platform chart, with EBITDA on platform definitions and add-backs identified", "Day 1 and 100-day plan with readiness gates and impact and policy checks", "Synergy tracking after close"], "prompt": "Map the attached add-on trial balance to the Northbridge chart of accounts and plan its Day 1 integration.", "next": ["underwriting-lbo", "portfolio-company-review"]}, "scenario-downside": {"name": "Scenario and downside", "stage": "ic", "blurb": "Correlated failure paths", "when": "You need coherent downside cases.", "get": ["Named causal scenarios", "Liquidity, covenant and impairment breakpoints, with the covenant path per scenario from covenant_liquidity.py: which test trips first, in which quarter, and the months of liquidity left", "Mitigants with cost and feasibility", "Proposed case weights, labelled as proposals until the deal team sets them"], "prompt": "Run the D01 nonrenewal downside for Northbridge.", "next": ["ic-challenger"]}, "ic-challenger": {"name": "IC challenger", "stage": "ic", "blurb": "The strongest case against", "when": "Before IC or a follow-on decision.", "get": ["Strongest evidence-based bear case", "Assumptions doing most of the work", "Fatal gates versus priceable risks", "The memo checked against the IC decision framework, including whether the base is too low"], "prompt": "Pressure-test the Northbridge case before IC.", "next": ["ic-memo"]}, "ic-memo": {"name": "IC memo", "stage": "ic", "blurb": "The decision package", "when": "Initial or final IC, add-ons or major follow-on capital.", "get": ["An opening scorecard on the six tests of the IC decision framework", "One of four recommendations: pursue, pursue at our price, pass with triggers to come back, or pass", "The walk-away price against the market range, with expected value across cases on proposed weights", "A team-versus-plan table, conditions and remaining diligence"], "prompt": "Draft the Northbridge IC recommendation and conditions.", "next": ["deal-portfolio-state"]}, "nda-markup": {"name": "NDA markup", "stage": "sourcing", "blurb": "Buyer-side NDA redline", "when": "A seller or banker NDA arrives, normally with the teaser, before the CIM or any data.", "get": ["A portfolio overlap check first: clauses that would reach current holdings become priority redlines", "A tracked-changes Word redline attributed to Vistria, with comments", "Positions on representatives, non-solicit, term, standstill and fee shifting", "Sector data overlays: PHI, student records, consumer financial data"], "prompt": "Mark up the attached Project Northbridge NDA for Vistria.", "next": ["deal-screen", "vdr-intelligence"]}, "purchase-agreement-issues": {"name": "Purchase agreement issues", "stage": "ic", "blurb": "Issues list for counsel", "when": "An auction, bid or revised purchase agreement draft arrives.", "get": ["A Word issues list: Issue, Draft Position, Vistria Response", "Purchase-price bridge tested against QoE and debt-like items in the record", "Sector overlays: change of ownership, payer and public-contract consents, billing and privacy"], "prompt": "Build the Vistria issues list for the attached Northbridge purchase agreement draft.", "next": ["ic-memo", "ic-challenger"]}, "portfolio-onboarding-vcp": {"name": "Onboarding and VCP", "stage": "portfolio", "blurb": "The first 100 days", "when": "Around close and the first 100 days.", "get": ["Base-case commitments, upside and downside protection", "A few initiatives with one accountable owner each", "Paired financial and stakeholder KPIs"], "prompt": "Build the Northbridge ownership plan from the closing snapshot.", "next": ["portfolio-company-review", "ai-value-creation"]}, "portfolio-company-review": {"name": "Portfolio company review", "stage": "portfolio", "blurb": "How is it tracking?", "when": "Monthly, quarterly or board preparation.", "get": ["Variance against budget and each plan version (management plan, closing case, current budget) from variance_bridge.py, one run per version: each phased by month on the company's own seasonality, YTD and full-year view, run-rate, and revenue and EBITDA bridges that reconcile", "Covenant headroom by quarter, the EBITDA at which each test trips, revolver availability and months of liquidity from covenant_liquidity.py", "Exceptions needing a decision", "AI cash benefit shown separately from time saved"], "prompt": "Prepare the Northbridge Q1 review against budget and the closing case.", "next": ["board-prep", "exit-readiness"]}, "exit-readiness": {"name": "Exit readiness", "stage": "portfolio", "blurb": "Ready for buyers?", "when": "Planning a sale or recap.", "get": ["Readiness against buyer diligence", "Recurring earnings versus unachieved benefit, with the latest year's actual-versus-underwriting from variance_bridge.py", "Evidence trail for value-creation claims"], "prompt": "Assess Northbridge exit readiness for a sale process.", "next": ["portfolio-company-review"]}, "ai-value-creation": {"name": "AI value creation", "stage": "portfolio", "blurb": "Which AI work pays?", "when": "Ranking AI opportunities, building a business case, vendor diligence or a pilot plan.", "get": ["Separate rankings for economic value and pilot feasibility", "Capacity freed versus real cash saved", "Pilot gates, owners as proposals, and rollback"], "prompt": "Rank Northbridge's three AI proposals and draft a 90-day pilot plan.", "next": ["portfolio-company-review"]}, "board-prep": {"name": "Board prep", "stage": "portfolio", "blurb": "What does the board need to decide?", "when": "A board meeting is coming up, a pre-read arrived, or last meeting's follow-ups need tracking.", "get": ["The two or three decisions for the board", "Status of prior follow-ups, overdue first", "Agenda with time weighted to decisions", "When no review exists for the period, the variance and covenant calculators run and their charts go into the brief"], "prompt": "Prepare the Northbridge Q1 board meeting from the attached pre-read and BOARD-A01.", "next": ["portfolio-company-review"]}}, "STAGES": [["sourcing", "Sourcing and screen"], ["diligence", "Diligence"], ["sector", "Valuation and economics"], ["ic", "IC and legal"], ["portfolio", "Ownership and AI"]], "ROUTER": "strategy-and-routing", "STATESKILL": "deal-portfolio-state", "DEFAULT": "deal-screen"};
+  const { SKILLS, STAGES, ROUTER, STATESKILL } = CFG;
+  let current = "deal-screen";
+  const skillBtn = id => `<button class="sk" type="button" data-skill="${id}" aria-pressed="${id === current}"><b>${esc(SKILLS[id].name)}</b><span>${esc(SKILLS[id].blurb)}</span></button>`;
+  function renderMap() {
+    $("top-row").innerHTML = skillBtn(ROUTER) + `<p>Start here when unsure. It picks the skills for the stage.</p>`;
+    $("rail").style.gridTemplateColumns = `repeat(${STAGES.length}, minmax(150px, 1fr))`;
+    $("rail").innerHTML = STAGES.map(([k, label], i) => `<div class="stage"><div class="stage-h"><span>${label}</span><span>${i < STAGES.length - 1 ? "&rarr;" : ""}</span></div>${Object.keys(SKILLS).filter(id => SKILLS[id].stage === k).map(skillBtn).join("")}</div>`).join("");
+    $("band").innerHTML = skillBtn(STATESKILL) + `<p>The shared record underneath every skill. It freezes each IC decision, a pass included, and starts the ownership record.</p>`;
+    document.querySelectorAll("[data-skill]").forEach(b => b.addEventListener("click", () => select(b.dataset.skill)));
+    renderDetail();
+  }
+  function renderDetail() {
+    const s = SKILLS[current];
+    $("detail").innerHTML = `
+      <div class="detail-head"><h3>${esc(s.name)}</h3><span class="id">${esc(current)}</span></div>
+      <div class="kv"><h4>Use it when</h4><p>${esc(s.when)}</p></div>
+      <div class="kv"><h4>You get</h4><ul>${s.get.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="kv"><h4>Example prompt</h4><div class="snippet"><pre>${esc(s.prompt)}</pre><button class="copy" type="button">Copy</button></div></div>
+      <div class="kv"><h4>Usually next</h4><div class="next">${s.next.map(n => `<button type="button" data-goto="${n}">${esc(SKILLS[n].name)}</button>`).join("")}</div></div>`;
+    $("detail").querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => select(b.dataset.goto)));
+    wireCopy($("detail"));
+  }
+  function select(id) {
+    current = id;
+    document.querySelectorAll("[data-skill]").forEach(b => b.setAttribute("aria-pressed", b.dataset.skill === id));
+    renderDetail();
+  }
+  function wireCopy(root) {
+    root.querySelectorAll(".copy").forEach(b => {
+      if (b.dataset.wired) return; b.dataset.wired = "1";
+      b.addEventListener("click", async () => {
+        const pre = b.previousElementSibling;
+        try { await navigator.clipboard.writeText(pre.textContent); b.textContent = "Copied"; }
+        catch { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Selected"; }
+        setTimeout(() => { b.textContent = "Copy"; }, 1600);
+      });
+    });
+  }
+  /* ---- worked example ---- */
+  const EX = {"deal": "Project Wren", "claims_label": "Claim ledger (6 of 33 claims and hypotheses)", "claims": [["CLM-001", "Seller: LTM Sep-2026 Adjusted EBITDA $18.4M"], ["CLM-002", "Contract rates up ~6% a year since FY2023"], ["CLM-003", "Net revenue retention 112% in FY2026"], ["CLM-006", "Plan: ~$211M revenue, ~$44M EBITDA by FY2031, organic"], ["CLM-007", "Banker: north of $220M, ~12x seller EBITDA"], ["HYP-004", "Revenue rests on durable mandated funding, not temporary funds"]], "moments": [{"id": "screen", "label": "1 · Deal screen", "sub": "Teaser to partner review", "v": "v1 → v2", "stage": "screen", "chat": "Step 1 of 17: /vistria-new-deal created the record, then the screen read the teaser and banker email.", "claims": {"CLM-001": ["untested", "seller claim, teaser (S01)", 1], "CLM-002": ["untested", "seller claim, teaser (S01)", 1], "CLM-003": ["untested", "seller claim, teaser (S01)", 1], "CLM-006": ["untested", "seller claim, teaser (S01)", 1], "CLM-007": ["untested", "banker email (S02)", 1], "HYP-004": ["untested", "must-be-true set by the screen", 1]}, "figures": [["adjusted_ebitda (CLM-001)", "$18.4M", "seller, LTM Sep-2026, 18.1% margin", 1], ["banker_ev_guidance (CLM-007)", "$220M", "~12x seller EBITDA (11.96x)", 1], ["contract_rate_growth (CLM-002)", "0.06 per year", "seller, FY2023-FY2026", 1], ["firm_criteria_test_only (FACT-001)", "entry 9.0x-12.0x; base >= 2.25x / 17.5%", "basis user_instruction, test-only (S03)", 1]], "outputs": [["SCREEN-v1", "current", "PARTNER REVIEW; depends on CLM-001/002/003/006/007, HYP-001 to 005", 1], ["SCREEN-v1-html", "current", "HTML brief of the screen", 1]], "read": ["An empty record from init (platform knowledge and learning, fund Unknown)"], "wrote": ["Sources S01-S03 and FACT-001 test-only firm criteria", "Seller claims CLM-001 to CLM-009; hypotheses HYP-001 to HYP-005", "Risks RSK-001 to 004, POL-001, open questions OQ-001 to 007", "REC-001: PARTNER REVIEW (proposed)"], "said": "v1 initialized; v2 committed with 3 sources and 28 records added, SCREEN-v1 registered; nothing stale, no regrades.", "why": "Every seller and banker figure enters as a claim with a subject and value, graded untested, and the screen is saved as an output that depends on them."}, {"id": "qoe", "label": "2 · QoE review", "sub": "Seller EBITDA cut 21.6%", "v": "v8", "stage": "screen", "chat": "Step 7 of 17: the QoE review read the monthly P&L, monthly balance sheets and the sell-side QoE summary.", "claims": {"CLM-001": ["disproven", "EVD-016: company P&L and balance sheets (admission)", 1], "CLM-002": ["disproven", "EVD-008: company rate file, like-for-like 2.66% (v7)", 0], "CLM-003": ["contested", "EVD-006: CIM growth vs NRR (v4)", 0], "CLM-006": ["disproven", "EVD-011: plan needs ~405 hires in Y2 vs 340 max (v7)", 0], "CLM-007": ["untested", "", 0], "HYP-004": ["contested", "EVD-002 market study, EVD-013 hours file: intervention falling", 0]}, "figures": [["reported_ebitda (EVD-015)", "$13.324M", "recomputed from monthly P&L; ties to sell-side", 1], ["normalized_ebitda (ASM-008)", "$14.464M", "A5, A6 rejected, A7 excluded; basis unverified", 1], ["adjusted_ebitda (CLM-001)", "$18.4M", "seller figure, now disproven", 0], ["nwc_peg (ASM-009)", "$12.218M", "TTM average; seller CLM-018 $10.97M disproven", 1], ["debt_like_items (ASM-010)", "$4.395M", "phantom payout, bonuses, settlement, credits, Ohio", 1]], "outputs": [["QOE-v1", "current", "tests CLM-001, CLM-018, CLM-019", 1], ["QOE-v1-calc", "current", "qoe_bridge.py report", 1], ["SCREEN-v1", "stale", "stale since v4; reason now adds v8: CLM-001, HYP-001, REC-001", 0], ["DPLAN-v1", "stale", "stale since v7; reason now adds v8: HYP-001", 0]], "read": ["Seller claims CLM-001 ($18.4M) and CLM-016 (add-backs standard)", "HYP-001: normalized EBITDA within ~10% of $18.4M"], "wrote": ["EVD-015 reported EBITDA; EVD-016 add-back tests", "ASM-008 normalized EBITDA, ebitda_basis unverified", "ASM-009 NWC peg, ASM-010 debt-like items, ASM-011 NWC 12.0% of revenue", "Seller peg CLM-018 and net-debt view CLM-019, both disproven", "REC-003: price on $14.46M, not $18.4M; ACT-006 independent QoE"], "said": "v8 committed: CLM-001, HYP-001 and CLM-016 regraded untested -> disproven; no new stale outputs; false divergence warnings on underwriting_* subjects vs normalized_ebitda.", "why": "The company's own records outrank the seller: the QoE disproved the seller's EBITDA, and the already stale screen now names that claim in its reason."}, {"id": "lbo", "label": "3 · Underwriting and LBO", "sub": "Base 2.28x at 10.75x", "v": "v14 → v16", "stage": "screen", "chat": "Step 12 of 17: the state skill re-registered the QoE and valuation staled at v12, then the LBO ran at the carried 10.75x.", "claims": {"CLM-001": ["disproven", "EVD-016: company P&L and balance sheets (v8)", 0], "CLM-002": ["disproven", "EVD-008: company rate file, like-for-like 2.66% (v7)", 0], "CLM-003": ["disproven", "EVD-019: district revenue file, NRR 103.5% (v9)", 0], "CLM-006": ["disproven", "EVD-011: plan needs ~405 hires in Y2 vs 340 max (v7)", 0], "CLM-007": ["disproven", "EVD-027: precedents median 10.69x (v11)", 0], "HYP-004": ["contested", "EVD-002, EVD-013: intervention falling; EVD-025 partly for", 0]}, "figures": [["entry_multiple (ASM-013)", "10.75x", "midpoint, basis user_instruction (v11)", 0], ["underwritten_ebitda (ASM-014)", "$14.464M", "= normalized; basis unverified", 1], ["RET-001 base", "2.28x / 17.9%", "exit = entry; max entry 11.03x", 1], ["RET-004 downside", "1.19x / 3.5%", "Kinnear lost, exit 9.75x", 1], ["REC-007 walk-away", "9.75x = $141.0M", "preliminary; final after step 13", 1], ["expected MOIC, preliminary weights", "2.14x", "in 12_lbo output only; weights deferred to step 13", 1]], "outputs": [["QOE-v1", "superseded", "staled v12 by ASM-008 regrade; by QOE-v1r", 1], ["QOE-v1r", "current", "re-registered v14, no figure changed", 1], ["VAL-v1", "superseded", "staled v12 by ASM-008 regrade; by VAL-v1r", 1], ["VAL-v1r", "current", "re-registered v14", 1], ["LBO-v1", "current", "4 cases, calculator, workbook", 1]], "read": ["ASM-013 entry 10.75x and ASM-008 normalized EBITDA", "Run-rate drivers ASM-001 to ASM-007 from step 6", "FACT-001 test-only hurdles"], "wrote": ["QOE-v1r and VAL-v1r (v14)", "ASM-014 to ASM-016: entry EBITDA, $0.75M hires placeholder, base EBITDA path", "RET-001 to RET-004: base, management ramp, capped ramp, downside", "REC-007 bid framing with preliminary walk-away", "LBO-v1 with calculator, HTML and Excel workbook"], "said": "v14 refreshed QOE-v1 and VAL-v1 as QOE-v1r and VAL-v1r; v15 committed LBO-v1; ebitda_basis_allowed raised 3 exceptions on hypothetical cases; v16 corrected RET-002 to 004, non-material.", "why": "An output staled by a regrade is replaced under a new id that points back at the old one, so the LBO rests on current QoE and valuation outputs, not on stale ones."}, {"id": "scenarios", "label": "4 · Scenarios", "sub": "Weights and walk-away", "v": "v17 → v18", "stage": "screen", "chat": "Step 13 of 17: the scenario skill built the Illinois-correlated cases and asked the deal team to confirm its weights.", "claims": {"CLM-001": ["disproven", "EVD-016: company P&L and balance sheets (v8)", 0], "CLM-002": ["disproven", "EVD-008: company rate file, like-for-like 2.66% (v7)", 0], "CLM-003": ["disproven", "EVD-019: district revenue file, NRR 103.5% (v9)", 0], "CLM-006": ["disproven", "EVD-011: plan needs ~405 hires in Y2 vs 340 max (v7)", 0], "CLM-007": ["disproven", "EVD-027: precedents median 10.69x (v11)", 0], "HYP-004": ["contested", "EVD-002, EVD-013: intervention falling; EVD-025 partly for", 0]}, "figures": [["scenario_probability (ASM-017 to 022)", "10/50/15/10/10/5%", "upside/base/op downside/SB 3317/NPSEC/tail; user_instruction", 1], ["walk_away_multiple (ASM-023)", "9.0x = $130.2M", "0.75x below the 9.75x market low", 1], ["expected MOIC at 10.75x (ASM-023)", "1.97x", "P(<1.0x) 5%", 1], ["RET-005 SB 3317", "1.60x / 9.9%", "exit 9.75x", 1], ["RET-007 Illinois joint tail", "0.49x / -13.4%", "exit 9.0x; Y2 interest cover 1.18x", 1]], "outputs": [["SCEN-v1", "current", "expected value and walk-away", 1], ["VAL-v1r", "superseded", "by VAL-v2 (walk-away marker added)", 1], ["VAL-v2", "current", "range and carried 10.75x unchanged", 1], ["LBO-v1", "current", "cases reused by the scenarios", 0]], "read": ["RET-001 to RET-004 at entry 10.75x", "Illinois risks and policy exposures from steps 8-9"], "wrote": ["ASM-017 to ASM-022: weights, deal team accepted", "RET-005 to RET-007: SB 3317, NPSEC lost, joint tail", "ASM-023 walk-away; REC-008 Pursue at our price", "SCEN-v1; VAL-v2 football field with the walk-away"], "said": "v17 committed SCEN-v1; v18 VAL-v2 refreshed VAL-v1r; ebitda_basis_allowed fired again on RET-005 to 007, leaving 8 open exceptions.", "why": "The weights are saved as the deal team's instruction, and the walk-away becomes a stored figure the valuation marks; the old football field is superseded, not edited."}, {"id": "icmemo", "label": "5 · IC memo", "sub": "Pass, with triggers", "v": "v25", "stage": "screen", "chat": "Step 16 of 17: the IC memo read the current outputs (QOE-v1r, ECON-v1r, COMM-v1, IMPACT-v1, VAL-v3, LBO-v2, SCEN-v2, CHAL-v2, MGMT-CP3).", "claims": {"CLM-001": ["disproven", "EVD-016: company P&L and balance sheets (v8)", 0], "CLM-002": ["disproven", "EVD-008: company rate file, like-for-like 2.66% (v7)", 0], "CLM-003": ["disproven", "EVD-019: district revenue file, NRR 103.5% (v9)", 0], "CLM-006": ["disproven", "EVD-011: plan needs ~405 hires in Y2 vs 340 max (v7)", 0], "CLM-007": ["disproven", "EVD-027: precedents median 10.69x (v11)", 0], "HYP-004": ["contested", "EVD-002, EVD-013: intervention falling; EVD-025 partly for", 0]}, "figures": [["walk_away_multiple (ASM-023)", "8.75x = $126.6M", "revised v24 after checkpoint 3 (was 9.0x)", 0], ["RET-001 base", "2.26x / 17.7%", "revised v24 (was 2.28x / 17.9%)", 0], ["expected MOIC at 10.75x (ASM-023)", "1.94x", "revised v24 (was 1.97x)", 0], ["standalone_hires_cost (ASM-015)", "$0.90M a year", "costed v23 (was $0.75M placeholder)", 0], ["banker guidance (ICD-001)", "15.2x normalized", "above $220M; vs 9.75x-11.75x market", 1]], "outputs": [["ICMEMO-v1", "current", "final IC memo and synthetic decision", 1], ["LBO-v2", "current", "v24 refresh; LBO-v1 superseded via LBO-v1r", 0], ["SCEN-v2", "current", "v24 refresh", 0], ["CHAL-v1-calc", "superseded", "by CHAL-v2-calc", 1], ["SCREEN-v1r", "stale", "pre-diligence; not relied on", 0]], "read": ["Only outputs the record lists as current; stale screen, map and plan named as not relied on", "ASM-023 walk-away and RET-001 base as revised at v24"], "wrote": ["REC-010: Pass, with triggers to come back", "ICD-001: SYNTHETIC IC decision (S21), four re-engagement triggers", "policy_rationale on RET-001 to 007 (non-material)", "ICMEMO-v1 and HTML"], "said": "v25 committed ICMEMO-v1; RET-001 to 007 revised as non-material; the 7 ebitda_basis_allowed exceptions acknowledged by the synthetic IC and cleared.", "why": "The memo is built from current outputs only, and the decision (ICD-001) is a separate record from the memo's recommendation (REC-010)."}, {"id": "freeze", "label": "6 · Freeze and status", "sub": "Named snapshot, stage passed", "v": "v26 → v29", "stage": "passed", "chat": "Step 17 of 17: the state skill ran the pre-freeze clean-up and the freeze, then /vistria-state-status.", "claims": {"CLM-001": ["disproven", "EVD-016: company P&L and balance sheets (v8)", 0], "CLM-002": ["disproven", "EVD-008: company rate file, like-for-like 2.66% (v7)", 0], "CLM-003": ["disproven", "EVD-019: district revenue file, NRR 103.5% (v9)", 0], "CLM-006": ["disproven", "EVD-011: plan needs ~405 hires in Y2 vs 340 max (v7)", 0], "CLM-007": ["disproven", "EVD-027: precedents median 10.69x (v11)", 0], "HYP-004": ["contested", "EVD-002, EVD-013: intervention falling; EVD-025 partly for", 0]}, "figures": [["stage", "passed", "set in v26 clean-up; default freeze sets approved", 1], ["snapshot ic-decision-synthetic", "frozen v28", "sha256 8e476415...0a572, integrity verified", 1], ["stale outputs at freeze", "16", "accepted in the snapshot (stale override)", 1], ["ACT-007", "due 1-Jun-2027", "monitor the four re-engagement triggers", 1], ["walk_away_multiple (ASM-023)", "8.75x = $126.6M", "unchanged", 0]], "outputs": [["ICMEMO-v1", "stale", "v26: transitively via IMPACT-v1, CHAL-v2, MGMT-CP3", 1], ["CHAL-v2", "stale", "v26: ASM-024 challenger weights rejected", 1], ["IMPACT-v1", "stale", "v26: VCI-001 withdrawn", 1], ["SCREEN-v1r", "stale", "since v22; pre-diligence, not refreshed", 0], ["STATUS-v1", "current", "freeze note and state status", 1]], "read": ["ICD-001 and the ten proposed recommendations", "Proposed records, conditions and open questions the freeze warns about"], "wrote": ["v26: REC-001 to 010 adopted; COND-001 to 007 withdrawn; VCI-001 withdrawn; ASM-024 rejected; stage passed; ACT-007", "v27: acknowledgement on ICD-001", "v28: snapshot ic-decision-synthetic, stale override", "v29: STATUS-v1"], "said": "v26 clean-up staled IMPACT-v1, MGMT-CP3, CHAL-v2, SCEN-v2-calc and ICMEMO-v1; v28 froze ic-decision-synthetic, integrity verified; check: gate passed, 0 problems, 0 open exceptions, 16 stale, 6 false divergence warnings.", "why": "The decision is frozen with a hash and its stale outputs are named in it, not hidden; this run also shows the gap: a pass had no freeze path, and clean-up staled the memo."}]};
+  const CLAIMS = EX.claims;
+  const MOMENTS = EX.moments;
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  let moment = 0;
+  function renderMoments() {
+    $("moments").innerHTML = MOMENTS.map((m, i) => `<button class="moment" type="button" data-m="${i}" aria-pressed="${i === moment}"><b>${esc(m.label)}</b><span>${esc(m.sub)}</span><span class="mono">${esc(m.v)}</span></button>`).join("");
+    $("moments").querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { moment = +b.dataset.m; renderMoments(); }));
+    const m = MOMENTS[moment];
+    $("rec-head").innerHTML = `<h3>${esc(EX.deal)} record · ${esc(m.v)}</h3><span class="tag">stage: ${esc(m.stage)}</span><span class="chat">${md(m.chat)}</span>`;
+    $("rec").innerHTML = `
+      <div><h4>${esc(EX.claims_label)}</h4><table class="ledger">${CLAIMS.map(([id, text]) => { const c = m.claims[id]; return `<tr class="${c[2] ? "changed" : ""}"><td class="id">${id}</td><td>${esc(text)}${c[1] ? `<span class="note">${esc(c[1])}</span>` : ""}</td><td><span class="v v-${c[0]}">${c[0]}</span></td></tr>`; }).join("")}</table></div>
+      <div><h4>Figures and decisions</h4><table class="ledger">${m.figures.map(f => `<tr class="${f[3] ? "changed" : ""}"><td class="id">${esc(f[0])}</td><td><b>${esc(f[1])}</b><span class="note">${esc(f[2])}</span></td></tr>`).join("")}</table></div>
+      <div><h4>Outputs</h4><ul class="olist">${m.outputs.map(o => `<li class="${o[3] ? "changed" : ""}"><span class="v v-${o[1]}">${o[1]}</span><span><span class="mono">${esc(o[0])}</span>${o[2] ? `<span class="note">${esc(o[2])}</span>` : ""}</span></li>`).join("")}</ul></div>`;
+    $("rw").innerHTML = `
+      <div><h4>This step read</h4><ul>${m.read.map(x => `<li>${md(x)}</li>`).join("")}</ul></div>
+      <div><h4>This step wrote</h4><ul>${m.wrote.map(x => `<li>${md(x)}</li>`).join("")}</ul></div>
+      <div><h4>What the record reported</h4><div class="said">${esc(m.said)}</div></div>`;
+    $("why").textContent = m.why;
+  }
+  function setView(v) {
+    document.body.dataset.view = v;
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+    try { localStorage.setItem("vistria-guide-view", v); } catch (e) {}
+  }
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
+  let startView = "guide";
+  try { startView = localStorage.getItem("vistria-guide-view") || "guide"; } catch (e) {}
+  if (location.hash === "#example" || location.hash === "#arch") startView = "example";
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+    document.querySelector(`.tabs button[data-view="${b.dataset.go}"]`).click();
+    if (b.dataset.go === "example") { const t = document.getElementById("example"); if (t) t.scrollIntoView({ block: "start" }); }
+  }));
+  setView(startView);
+  renderMoments();
+  renderMap(); wireCopy(document);
+})();
+</script>
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>

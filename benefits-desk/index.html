@@ -1,0 +1,320 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria - Fir Benefits Desk Beta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an adjudicator's console. Summary strip, then a claims queue beside a detail panel; leave intake, value and guardrails on tabs. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --good:#0a6b0a; --good-bg:#e4f3e4; --warn:#7a4f00; --warn-bg:#fdf1d3; --crit:#b02a2a; --crit-bg:#fbe5e3;
+  --code:#f0efeb;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px;display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:flex-end}
+header p{margin:6px 0 0;color:var(--ink2);max-width:74ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2;margin-top:2px} .kpi .s{font-size:12px;color:var(--ink2)}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.hint{font-size:12px;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tbody tr.pick{cursor:pointer} tbody tr.pick:hover,tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.st-good{background:var(--good-bg);color:var(--good)} .st-warn{background:var(--warn-bg);color:var(--warn)} .st-crit{background:var(--crit-bg);color:var(--crit)} .st-info{background:var(--accent-soft);color:var(--accent)} .st-off{background:var(--line);color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13px}
+.btn:hover{border-color:var(--ink2)} .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.detail{position:sticky;top:12px;display:grid;gap:12px}
+@media (max-width:1000px){.detail{position:static}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:13px;align-items:start}
+ul.checks .ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.ic.ok{background:var(--good-bg);color:var(--good)} .ic.no{background:var(--crit-bg);color:var(--crit)} .ic.q{background:var(--warn-bg);color:var(--warn)}
+ul.checks small{display:block;color:var(--muted);font-size:12px}
+.draft{width:100%;min-height:130px;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.55;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.status{font-size:12.5px;color:var(--muted);margin:0}
+.calc{display:grid;gap:12px}
+.calc .row{display:grid;grid-template-columns:minmax(0,1fr) 150px 64px;gap:10px;align-items:center;font-size:13px}
+.calc input{width:100%;accent-color:var(--accent)}
+@media (max-width:560px){.calc .row{grid-template-columns:minmax(0,1fr) 90px 52px}}
+.math{font-family:var(--f-mono);font-size:12.5px;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 12px;line-height:1.75;overflow-x:auto;white-space:pre}
+.guard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.guard div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.guard h3{margin-bottom:4px}
+.guard p{margin:0;color:var(--ink2);font-size:13px}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-left:6px}
+.tag.real{color:var(--good)} .tag.mockt{color:var(--warn)}
+.sla{display:block;height:6px;border-radius:3px;background:var(--line);width:90px;overflow:hidden}
+.sla i{display:block;height:6px}
+section[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:560px){h1{font-size:22px}}
+@media (prefers-reduced-motion:no-preference){tbody tr.pick{transition:background .12s}}
+</style>
+<style>
+/* Fir skin: a claims case file. Plex type, teal on cool paper, folder tabs, a ruled stat strip and a striped ledger. */
+:root{--bg:#eef2f3;--surface:#fff;--raised:#fff;--ink:#0f2a33;--ink2:#3f5660;--muted:#566b74;--line:#d3dde1;--line2:#a9bac1;--accent:#0e6b6b;--accent-ink:#fff;--accent-soft:#dff0ef;--code:#f2f6f7;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1619;--surface:#11232a;--raised:#16303a;--ink:#e6f0f2;--ink2:#b5c8ce;--muted:#8fa6ad;--line:#21404a;--line2:#2e5562;--accent:#4fc1bd;--accent-ink:#06201f;--accent-soft:#103534;--code:#0e1e23}}
+:root[data-theme="dark"]{--bg:#0b1619;--surface:#11232a;--raised:#16303a;--ink:#e6f0f2;--ink2:#b5c8ce;--muted:#8fa6ad;--line:#21404a;--line2:#2e5562;--accent:#4fc1bd;--accent-ink:#06201f;--accent-soft:#103534;--code:#0e1e23}
+header{border-top:5px solid var(--accent);margin-top:20px;padding-top:16px}
+h1{font-size:31px;font-weight:700;letter-spacing:0}
+h2{font-family:var(--f-head);font-weight:600}
+.eyebrow{font-family:var(--f-mono);letter-spacing:.03em;text-transform:none;color:var(--accent);font-size:12px}
+.banner{border:0;border-radius:0;border-left:4px solid var(--warn)}
+.kpis{gap:0;background:var(--surface);border:1px solid var(--line2)}
+.kpi{border:0;border-radius:0;border-left:1px solid var(--line);background:none;padding:12px 16px}
+.kpi:first-child{border-left:0}
+.kpi .l{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:var(--f-mono);font-weight:500;font-size:26px;letter-spacing:-.01em}
+nav.tabs{gap:4px;border-bottom:1px solid var(--line2)}
+nav.tabs button{border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;margin-bottom:-1px;padding:9px 16px}
+nav.tabs button[aria-selected="true"]{background:var(--surface);border-color:var(--line2);border-bottom:1px solid var(--surface);color:var(--accent)}
+.card,.guard div{border-radius:2px;border-color:var(--line2)}
+th{font-family:var(--f-mono);font-size:10.5px;background:var(--code)}
+tbody tr:nth-child(even) td{background:var(--code)}
+tbody tr.pick:hover td,tbody tr[aria-selected="true"] td{background:var(--accent-soft)}
+.pill{border-radius:3px;font-family:var(--f-mono);font-size:11px}
+.btn,.draft,.math{border-radius:3px}
+.kv dt{font-family:var(--f-mono);font-size:12px}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Beta · benefits administration</div>
+    <h1>Fir benefits desk</h1>
+    <p>Pre-checks FSA, HRA and dependent care claims and triages leave requests. An adjudicator approves every decision.</p>
+  </div>
+  <div class="hint num">Synthetic company · week of Oct 26, 2026</div>
+</header>
+<div class="banner" role="note"><b>Synthetic data.</b> Fir Benefits and its participants are invented; names appear as codes.</div>
+
+<div class="kpis" id="kpis"></div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-claims" aria-selected="true" aria-controls="p-claims">Claims queue</button>
+  <button role="tab" id="t-leave" aria-selected="false" aria-controls="p-leave">Leave intake</button>
+  <button role="tab" id="t-value" aria-selected="false" aria-controls="p-value">Value estimate</button>
+  <button role="tab" id="t-guard" aria-selected="false" aria-controls="p-guard">Guardrails</button>
+</nav>
+
+<section id="p-claims" role="tabpanel" aria-labelledby="t-claims">
+  <div class="main">
+    <div class="card">
+      <h2>Claims waiting for review</h2>
+      <p class="hint" style="margin:4px 0 0">Each claim is checked against its receipt and plan rules. The adjudicator decides.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter by suggested action"></div>
+      <div class="tablewrap" id="claims"></div>
+    </div>
+    <aside class="card detail" id="detail" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="p-leave" role="tabpanel" aria-labelledby="t-leave" hidden>
+  <div class="card">
+    <h2>New leave requests</h2>
+    <p class="hint" style="margin:4px 0 8px">FMLA notices are due within five business days. Eligibility comes from payroll; a specialist approves every notice.</p>
+    <div class="tablewrap" id="leave"></div>
+    <p class="status" id="leavenote" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<section id="p-value" role="tabpanel" aria-labelledby="t-value" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>What pre-checking could be worth</h2>
+      <p class="hint" style="margin:4px 0 14px">A back-of-envelope with example inputs, counting adjudicator time only.</p>
+      <div class="calc">
+        <div class="row"><label for="vol">Claims a year</label><input id="vol" type="range" min="200000" max="1500000" step="50000" value="900000"><output id="volO" class="num"></output></div>
+        <div class="row"><label for="mins">Minutes per claim today</label><input id="mins" type="range" min="2" max="10" step="0.5" value="4.5"><output id="minsO" class="num"></output></div>
+        <div class="row"><label for="saved">Minutes saved per claim</label><input id="saved" type="range" min="0.5" max="4" step="0.5" value="2"><output id="savedO" class="num"></output></div>
+        <div class="row"><label for="cost">Loaded cost per adjudicator hour</label><input id="cost" type="range" min="30" max="70" step="5" value="45"><output id="costO" class="num"></output></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>The arithmetic</h2>
+      <div class="math" id="math" style="margin-top:8px"></div>
+      <p class="status" style="margin-top:10px">Hours freed become cash only if they replace overtime, temps or hires.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p-guard" role="tabpanel" aria-labelledby="t-guard" hidden>
+  <div class="guard">
+    <div><h3>Claims and receipts <span class="tag mockt">mocked</span></h3><p>In production, claims and receipt images come from the administration platform. Here they are synthetic rows in the page.</p></div>
+    <div><h3>Plan rules <span class="tag real">runs here</span></h3><p>Eligibility, plan year, limits and duplicate checks are coded rules, not a model's judgment. Every flag names the rule behind it.</p></div>
+    <div><h3>Reading receipts <span class="tag mockt">mocked</span></h3><p>A production version reads each receipt with an approved document AI inside the company's environment and shows its confidence.</p></div>
+    <div><h3>Adjudicator decides</h3><p>Nothing is paid, denied or sent without a person. Draft messages are edited and approved first.</p></div>
+    <div><h3>No automatic denials</h3><p>The desk can suggest documentation requests, never a denial on its own. Denial letters follow the plan's appeal language and are reviewed.</p></div>
+    <div><h3>Data tier: regulated</h3><p>Claims carry health and tax information. They stay inside the company's controls; prompts use claim codes, not names.</p></div>
+    <div><h3>Leave decisions</h3><p>Eligibility comes from payroll hours and tenure. A specialist approves every FMLA notice and designation.</p></div>
+    <div><h3>Measured, not assumed</h3><p>A matched queue without pre-checks sets the baseline for speed and errors before anything scales.</p></div>
+  </div>
+</section>
+
+<footer>Fir Benefits Desk Beta · prepared by JD Elder · synthetic data to show the workflow. Plan rules are simplified examples, not tax or legal guidance.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=v=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+// Claims. acct: FSA | HRA | DCAP (HSA distributions are not substantiated by the administrator, so none appear here). rec: receipt amount (null = no receipt). svc: service date. cat: item category. dup: matches an earlier claim.
+const PLAN_START="2026-01-01", PLAN_END="2026-12-31", RUNOUT="2027-03-31";
+const ELIG={"Office visit copay":true,"Prescription":true,"Dental cleaning":true,"Eyeglasses":true,"Physical therapy":true,"Daycare":true,"Gym membership":false,"Cosmetic procedure":false,"Over-the-counter pain relief":true,"Vitamins (general)":false,"Orthodontia installment":true,"Summer day camp":true};
+const CL=[
+ {id:"C-48213",emp:"Linwood Schools",acct:"FSA",cat:"Office visit copay",amt:40.00,rec:40.00,svc:"2026-10-02",card:false,dup:false},
+ {id:"C-48217",emp:"Harbor Logistics",acct:"FSA",cat:"Prescription",amt:126.48,rec:126.48,svc:"2026-10-09",card:true,dup:false},
+ {id:"C-48221",emp:"Linwood Schools",acct:"HRA",cat:"Physical therapy",amt:310.00,rec:null,svc:"2026-09-28",card:false,dup:false},
+ {id:"C-48225",emp:"Crestline Foods",acct:"FSA",cat:"Gym membership",amt:89.00,rec:89.00,svc:"2026-10-01",card:false,dup:false},
+ {id:"C-48230",emp:"Harbor Logistics",acct:"DCAP",cat:"Daycare",amt:1150.00,rec:1150.00,svc:"2026-10-01",card:false,dup:false,provTin:false},
+ {id:"C-48234",emp:"Crestline Foods",acct:"FSA",cat:"Dental cleaning",amt:185.00,rec:158.00,svc:"2026-10-14",card:false,dup:false},
+ {id:"C-48239",emp:"Linwood Schools",acct:"FSA",cat:"Eyeglasses",amt:240.00,rec:240.00,svc:"2025-12-18",card:false,dup:false},
+ {id:"C-48242",emp:"Northfield Health",acct:"FSA",cat:"Prescription",amt:42.10,rec:42.10,svc:"2026-10-11",card:false,dup:true},
+ {id:"C-48246",emp:"Northfield Health",acct:"FSA",cat:"Orthodontia installment",amt:275.00,rec:275.00,svc:"2026-10-05",card:false,dup:false},
+ {id:"C-48250",emp:"Crestline Foods",acct:"FSA",cat:"Vitamins (general)",amt:36.99,rec:36.99,svc:"2026-10-12",card:true,dup:false},
+ {id:"C-48255",emp:"Harbor Logistics",acct:"DCAP",cat:"Summer day camp",amt:640.00,rec:640.00,svc:"2026-08-07",card:false,dup:false,provTin:true},
+ {id:"C-48259",emp:"Linwood Schools",acct:"FSA",cat:"Over-the-counter pain relief",amt:18.47,rec:18.47,svc:"2026-10-20",card:true,dup:false},
+ {id:"C-48262",emp:"Northfield Health",acct:"HRA",cat:"Office visit copay",amt:60.00,rec:60.00,svc:"2026-10-16",card:false,dup:false},
+ {id:"C-48266",emp:"Crestline Foods",acct:"FSA",cat:"Cosmetic procedure",amt:450.00,rec:450.00,svc:"2026-09-30",card:false,dup:false}
+];
+function checks(c){
+  const inYear=c.svc>=PLAN_START&&c.svc<=PLAN_END;
+  const out=[
+    {k:"rec",label:"Receipt attached",ok:c.rec!=null,detail:c.rec!=null?"Itemized receipt on file":"No receipt or explanation of benefits"},
+    {k:"amt",label:"Amount matches the receipt",ok:c.rec==null?null:Math.abs(c.rec-c.amt)<0.005,detail:c.rec==null?"Cannot check without a receipt":Math.abs(c.rec-c.amt)<0.005?usd(c.amt)+" on both":"Claimed "+usd(c.amt)+", receipt shows "+usd(c.rec)},
+    {k:"elig",label:"Eligible expense for this account",ok:ELIG[c.cat],detail:ELIG[c.cat]?c.cat+" is eligible under the plan":c.cat+" is not an eligible expense"},
+    {k:"year",label:"Service date in the plan year",ok:inYear,detail:inYear?"Service on "+c.svc:"Service on "+c.svc+", before the 2026 plan year began"},
+    {k:"dup",label:"Not a duplicate",ok:!c.dup,detail:c.dup?"Same amount, date and provider as claim C-47930, paid Oct 13":"No matching earlier claim"}
+  ];
+  if(c.acct==="DCAP")out.push({k:"tin",label:"Care provider's tax ID on file",ok:!!c.provTin,detail:c.provTin?"Provider tax ID verified":"Provider tax ID missing; needed for dependent care reimbursement"});
+  if(c.card)out.push({k:"card",label:"Debit card swipe substantiated",ok:c.rec!=null&&ELIG[c.cat],detail:"Card swipe at pharmacy; receipt "+(c.rec!=null?"matched":"not yet received")});
+  return out;
+}
+function suggest(c){
+  const ck=checks(c), bad=ck.filter(x=>x.ok===false).map(x=>x.k), unk=ck.filter(x=>x.ok===null).length;
+  if(!bad.length&&!unk)return {a:"approve",n:"Approve",cls:"st-good",why:"Every check passed."};
+  if(bad.includes("elig"))return {a:"review",n:"Adjudicator review",cls:"st-crit",why:"Looks ineligible. An adjudicator decides whether to deny, citing the plan rule."};
+  if(bad.includes("dup"))return {a:"review",n:"Adjudicator review",cls:"st-crit",why:"Likely duplicate. Confirm before paying again."};
+  if(bad.includes("year"))return {a:"review",n:"Adjudicator review",cls:"st-crit",why:"Service date falls outside the plan year. Check for a prior-year run-out or carryover."};
+  return {a:"docs",n:"Request documents",cls:"st-warn",why:"Something is missing or doesn't match. Ask the participant before deciding."};
+}
+function draft(c){
+  const s=suggest(c), ck=checks(c), bad=ck.filter(x=>x.ok===false);
+  if(s.a==="approve")return `Claim ${c.id} for ${usd(c.amt)} (${c.cat.toLowerCase()}, ${c.acct}) has been approved. Payment will be issued in the next reimbursement run.`;
+  if(s.a==="docs"){
+    const need=bad.map(b=>b.k==="rec"?"an itemized receipt or explanation of benefits showing the date of service, provider and amount":b.k==="amt"?"a receipt that supports the full "+usd(c.amt)+" claimed (the receipt provided shows "+usd(c.rec)+")":b.k==="tin"?"the care provider's taxpayer identification number":"documentation for the debit card purchase").concat(ck.filter(x=>x.ok===null&&x.k!=="amt").map(()=>"supporting documentation"));
+    return `We need a little more information to process claim ${c.id} for ${usd(c.amt)} (${c.cat.toLowerCase()}, ${c.acct}).\n\nPlease upload ${need.join(" and ")}. You can reply through the participant portal. We'll review it within two business days of receipt.`;
+  }
+  return `Internal note for the adjudicator, not for the participant:\n\n${bad.map(b=>"• "+b.detail).join("\n")}\n\nIf the decision is to deny, use the plan's standard denial letter with the cited rule and appeal rights.`;
+}
+const DEC={};let SEL="C-48234", FILT="all";
+function drawKpis(){
+  const sug=CL.map(c=>suggest(c).a);
+  const decided=Object.keys(DEC).length;
+  $("#kpis").innerHTML=[["Participants served","410,000","platform total across 1,300 employer clients, as in the Fund Hub; the "+CL.length+" claims below are a sample"],["Claims in this sample",String(CL.length),"from four employer clients"],["Pass every check",sug.filter(a=>a==="approve").length+" of "+CL.length,"ready for one-click approval"],["Need documents",String(sug.filter(a=>a==="docs").length),"draft request ready"],["Decided this session",decided+" of "+CL.length,"by the adjudicator"]]
+    .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
+}
+function drawFilters(){
+  const opts=[["all","All"],["approve","Approve"],["docs","Request documents"],["review","Adjudicator review"]];
+  $("#filters").innerHTML=opts.map(o=>`<button class="btn" type="button" data-f="${o[0]}" aria-pressed="${o[0]===FILT}">${o[1]} <span class="num" style="opacity:.75">${o[0]==="all"?CL.length:CL.filter(c=>suggest(c).a===o[0]).length}</span></button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{FILT=b.dataset.f;drawFilters();drawClaims()}));
+}
+function drawClaims(){
+  const order={review:0,docs:1,approve:2};
+  const rows=CL.filter(c=>FILT==="all"||suggest(c).a===FILT).sort((a,b)=>order[suggest(a).a]-order[suggest(b).a]||b.amt-a.amt);
+  $("#claims").innerHTML=`<table><thead><tr><th>Claim</th><th>Account</th><th>Expense</th><th class="r">Amount</th><th>Suggested</th><th>Decision</th></tr></thead><tbody>${rows.map(c=>{const s=suggest(c),d=DEC[c.id];
+    return `<tr class="pick" tabindex="0" data-id="${c.id}" aria-selected="${c.id===SEL}"><td class="num">${c.id}<span class="hint" style="display:block;font-family:var(--f-body)">${esc(c.emp)}</span></td><td>${c.acct}</td><td>${esc(c.cat)}</td><td class="r num">${usd(c.amt)}</td><td><span class="pill ${s.cls}">${s.n}</span></td><td>${d?`<span class="pill st-info">✓ ${esc(d)}</span>`:'<span class="hint">Pending</span>'}</td></tr>`}).join("")}</tbody></table>`;
+  $("#claims").querySelectorAll("tr.pick").forEach(tr=>{const go=()=>{SEL=tr.dataset.id;drawClaims();drawDetail()};tr.addEventListener("click",go);tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+function drawDetail(){
+  const c=CL.find(x=>x.id===SEL), s=suggest(c), ck=checks(c), d=DEC[c.id];
+  const label=s.a==="approve"?"Approve and pay":s.a==="docs"?"Send document request":"Record decision";
+  $("#detail").innerHTML=`<div><div class="eyebrow">${esc(c.emp)} · ${c.acct}</div><h2 class="num" style="font-family:var(--f-mono)">${c.id}</h2></div>
+   <dl class="kv"><dt>Expense</dt><dd>${esc(c.cat)}</dd><dt>Claimed</dt><dd class="num">${usd(c.amt)}</dd><dt>Service date</dt><dd class="num">${c.svc}</dd><dt>Submitted by</dt><dd>${c.card?"Debit card swipe":"Participant portal"}</dd></dl>
+   <h3>Checks</h3>
+   <ul class="checks">${ck.map(x=>`<li><span class="ic ${x.ok===true?"ok":x.ok===false?"no":"q"}" aria-hidden="true">${x.ok===true?"✓":x.ok===false?"✕":"?"}</span><span>${esc(x.label)}<small>${esc(x.detail)}</small></span></li>`).join("")}</ul>
+   <div><span class="pill ${s.cls}">${s.n}</span> <span class="hint">${esc(s.why)}</span></div>
+   <div><label class="eyebrow" for="draft">${s.a==="review"?"Draft note for the adjudicator":"Draft message to the participant"}</label><textarea class="draft" id="draft" style="margin-top:6px" ${d?"readonly":""}>${esc(draft(c))}</textarea></div>
+   <div class="actions">${s.a==="review"?`<button class="btn" type="button" data-d="Approved after review" ${d?"disabled":""}>Approve after review</button><button class="btn" type="button" data-d="Documents requested" ${d?"disabled":""}>Request documents</button><button class="btn" type="button" data-d="Denied with plan rule" ${d?"disabled":""}>Deny with plan rule</button>`:`<button class="btn primary" type="button" data-d="${s.a==="approve"?"Approved":"Documents requested"}" ${d?"disabled":""}>${label}</button><button class="btn" type="button" data-d="Sent to review" ${d?"disabled":""}>Send to review</button>`}</div>
+   <p class="status">${d?`Recorded: ${esc(d)}. Logged with the adjudicator's name for audit. Nothing leaves this page.`:"The adjudicator can edit the draft before recording a decision. Decisions stay in this page only."}</p>`;
+  $("#detail").querySelectorAll("button[data-d]").forEach(b=>b.addEventListener("click",()=>{DEC[c.id]=b.dataset.d;drawKpis();drawClaims();drawDetail()}));
+}
+/* leave */
+const BUS=(a,b)=>{let n=0,d=new Date(a+"T12:00:00Z");const e=new Date(b+"T12:00:00Z");while(d<e){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w>0&&w<6)n++}return n};
+const TODAY="2026-10-30";
+const LV=[
+ {id:"L-2207",emp:"Harbor Logistics",reason:"Birth of a child",req:"2026-10-26",months:31,hours:1880,cert:"Not needed for bonding",docs:[],state:"State paid family leave also applies"},
+ {id:"L-2209",emp:"Linwood Schools",reason:"Own serious health condition",req:"2026-10-27",months:9,hours:1310,cert:"Medical certification due Nov 11",docs:["Medical certification"],state:""},
+ {id:"L-2211",emp:"Crestline Foods",reason:"Care for a parent",req:"2026-10-23",months:48,hours:1120,cert:"Medical certification due Nov 7",docs:["Medical certification"],state:""},
+ {id:"L-2214",emp:"Northfield Health",reason:"Own serious health condition",req:"2026-10-28",months:22,hours:2010,cert:"Medical certification due Nov 12",docs:["Medical certification","Return-to-work date"],state:"State paid leave also applies"},
+ {id:"L-2216",emp:"Harbor Logistics",reason:"Military caregiver",req:"2026-10-29",months:64,hours:1990,cert:"Certification due Nov 13",docs:["Military caregiver certification"],state:""},
+ {id:"L-2218",emp:"Linwood Schools",reason:"Care for a child",req:"2026-10-22",months:17,hours:1460,cert:"Medical certification due Nov 6",docs:[],state:""}
+];
+function drawLeave(){
+  const rows=LV.map(l=>{const used=BUS(l.req,TODAY),left=5-used;const elig=l.months>=12&&l.hours>=1250;
+    const why=elig?"Eligible":l.months<12?"Under 12 months of service":"Under 1,250 hours in the last 12 months";
+    return {l,used,left,elig,why}}).sort((a,b)=>a.left-b.left);
+  $("#leave").innerHTML=`<table><thead><tr><th>Request</th><th>Reason</th><th>Eligibility</th><th>Missing</th><th>Notice clock</th><th>Suggested next step</th></tr></thead><tbody>${rows.map(r=>{const pct=Math.min(100,r.used/5*100),col=r.left<=1?"var(--crit)":r.left<=2?"var(--warn)":"var(--good)";
+    const step=!r.elig?"Send ineligibility notice with the reason":r.l.docs.length?"Send eligibility notice and certification request":"Send eligibility and designation notices";
+    return `<tr><td class="num">${r.l.id}<span class="hint" style="display:block;font-family:var(--f-body)">${esc(r.l.emp)}</span></td><td>${esc(r.l.reason)}${r.l.state?`<span class="hint" style="display:block">${esc(r.l.state)}</span>`:""}</td><td><span class="pill ${r.elig?"st-good":"st-crit"}">${r.elig?"✓":"✕"} ${esc(r.why)}</span><span class="hint num" style="display:block">${r.l.months} mo · ${r.l.hours.toLocaleString("en-US")} hrs</span></td><td>${r.l.docs.length?r.l.docs.map(esc).join(", "):'<span class="hint">None</span>'}</td><td><span class="sla"><i style="width:${pct}%;background:${col}"></i></span><span class="hint num">${r.left<=0?"Due today":r.left+" business day"+(r.left===1?"":"s")+" left"}</span></td><td>${esc(step)}</td></tr>`}).join("")}</tbody></table>`;
+  const urgent=rows.filter(r=>r.left<=1).map(r=>r.l.id);
+  const inel=rows.filter(r=>!r.elig).map(r=>r.l.id+" ("+r.why.toLowerCase()+")");
+  $("#leavenote").textContent=(urgent.length?urgent.join(" and ")+" must get a notice within a business day. ":"")+(inel.length?inel.join(" and ")+(inel.length>1?" are":" is")+" not FMLA-eligible; the notice must say why. ":"")+"Two requests also qualify for state paid leave, which runs alongside FMLA and has its own rules.";
+}
+/* value */
+function drawValue(){
+  const v=+$("#vol").value,m=+$("#mins").value,s=+$("#saved").value,c=+$("#cost").value;
+  $("#volO").textContent=(v/1000).toLocaleString("en-US")+"K";$("#minsO").textContent=m.toFixed(1);$("#savedO").textContent=s.toFixed(1);$("#costO").textContent="$"+c;
+  const hrsNow=v*m/60,hrsSaved=v*s/60,fte=hrsSaved/1800,usdSaved=hrsSaved*c;
+  $("#math").textContent=`Claims a year              ${v.toLocaleString("en-US")}\n× minutes per claim today  ${m.toFixed(1)}\n= adjudicator hours        ${Math.round(hrsNow).toLocaleString("en-US")}\n\n× minutes saved            ${s.toFixed(1)}\n= hours freed              ${Math.round(hrsSaved).toLocaleString("en-US")}\n≈ adjudicators (1,800 hrs) ${fte.toFixed(1)}\n× $${c} an hour             = $${(usdSaved/1e6).toFixed(2)}M a year of capacity`;
+}
+["vol","mins","saved","cost"].forEach(id=>$("#"+id).addEventListener("input",drawValue));
+const TABS=["claims","leave","value","guard"];
+function showTab(n){TABS.forEach(t=>{$("#p-"+t).hidden=t!==n;$("#t-"+t).setAttribute("aria-selected",t===n)})}
+TABS.forEach(t=>$("#t-"+t).addEventListener("click",()=>showTab(t)));
+drawKpis();drawFilters();drawClaims();drawDetail();drawLeave();drawValue();
+})();
+</script>
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>

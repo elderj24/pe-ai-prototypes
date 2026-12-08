@@ -1,0 +1,465 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vistria - Multi-Strategy Fund Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Concept: one governed database for a multi-strategy firm. Firm view first, then ask it questions, roll value forward,
+   report impact from the same data, catch changes after LP reports, and fill LP schedules with lineage on every cell. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67; --axis:#898781;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc; --s1:#2a78d6; --s2:#eb6834; --tot:#898781;
+  --good:#0a6b0a; --good-bg:#e4f3e4; --warn:#7a4f00; --warn-bg:#fdf1d3; --crit:#b02a2a; --crit-bg:#fbe5e3;
+  --code:#f0efeb;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a; --s1:#3987e5; --s2:#d95926; --tot:#6f6d67;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a; --s1:#3987e5; --s2:#d95926; --tot:#6f6d67;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; --code:#141413; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px;display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:flex-end} header p{margin:6px 0 0;color:var(--ink2);max-width:74ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+section[hidden]{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.hint{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2;margin-top:2px} .kpi .s{font-size:12px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.r,th.r{text-align:right}
+tfoot td{font-weight:600;border-top:1px solid var(--line2);border-bottom:0}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px;text-align:left}
+.chip:hover{border-color:var(--ink2)} .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.ask{display:flex;gap:8px;flex-wrap:wrap}
+.ask input{flex:1;min-width:220px;background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:9px 12px}
+pre.sql{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:12.5px/1.5 var(--f-mono);overflow-x:auto;margin:8px 0;white-space:pre}
+.answer{font-size:15px;margin:10px 0 6px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.st-good{background:var(--good-bg);color:var(--good)} .st-warn{background:var(--warn-bg);color:var(--warn)} .st-crit{background:var(--crit-bg);color:var(--crit)} .st-off{background:var(--line);color:var(--muted)}
+.chart{position:relative} .chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:5;min-width:190px}
+.tip .t{font-weight:600;margin-bottom:3px}
+.flag{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:6px;padding:9px 11px;margin:8px 0;font-size:13px}
+.flag b{display:block}
+td.src{cursor:help;text-decoration:underline dotted var(--line2);text-underline-offset:3px}
+.d-pos{color:var(--good)} .d-neg{color:var(--crit)}
+ul.clean{margin:6px 0;padding-left:18px} ul.clean li{margin:3px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.step{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.step b{display:block;font-family:var(--f-head);margin-bottom:2px}.step small{color:var(--ink2);display:block}
+.step.mock{border-style:dashed}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.tag.real{color:var(--good)} .tag.mockt{color:var(--warn)}
+.strat h3{margin-bottom:2px} .strat dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0 0;font-size:13px} .strat dt{color:var(--ink2)} .strat dd{margin:0;text-align:right}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:50}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:560px){h1{font-size:22px}}
+</style>
+<style>
+/* Fund Hub skin: a Swiss financial report. Archivo with heavy numerals, black rules, one ultramarine accent, square everything. */
+:root{--bg:#f5f5f2;--surface:#f5f5f2;--raised:#fff;--ink:#0b0b0b;--ink2:#3d3d3a;--muted:#5d5d58;--line:#d5d5ce;--line2:#0b0b0b;--accent:#2d3ae0;--accent-ink:#fff;--accent-soft:#e6e8fd;--code:#ebebe6;
+  --s1:#2d3ae0;--s2:#e0531c;--tot:#5d5d58;--axis:#8a8a84;
+  --f-head:"Archivo",system-ui,sans-serif;--f-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0c0d;--surface:#0c0c0d;--raised:#18181a;--ink:#f2f2ee;--ink2:#c4c4be;--muted:#9a9a93;--line:#2c2c2e;--line2:#f2f2ee;--accent:#8e97ff;--accent-ink:#0c0c0d;--accent-soft:#1c1f45;--code:#151517;--s1:#8e97ff;--s2:#ff8a55;--tot:#9a9a93;--axis:#77776f}}
+:root[data-theme="dark"]{--bg:#0c0c0d;--surface:#0c0c0d;--raised:#18181a;--ink:#f2f2ee;--ink2:#c4c4be;--muted:#9a9a93;--line:#2c2c2e;--line2:#f2f2ee;--accent:#8e97ff;--accent-ink:#0c0c0d;--accent-soft:#1c1f45;--code:#151517;--s1:#8e97ff;--s2:#ff8a55;--tot:#9a9a93;--axis:#77776f}
+header{border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:16px}
+h1{font-weight:800;font-size:36px;letter-spacing:-.03em}
+h2{font-weight:700;letter-spacing:-.015em}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em}
+.banner{border-radius:0;border:1px solid var(--ink)}
+.kpis{gap:14px 26px}
+.kpi{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:10px 0 0}
+.kpi .v{font-family:var(--f-head);font-size:34px;font-weight:800;letter-spacing:-.03em}
+nav.tabs{display:flex;width:fit-content;max-width:100%;border:1px solid var(--ink);gap:0}
+nav.tabs button{border:0;border-right:1px solid var(--ink);border-radius:0;text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:700;padding:9px 14px;color:var(--ink)}
+nav.tabs button:last-child{border-right:0}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.card{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:14px 0 4px}
+th{border-bottom:2px solid var(--ink);color:var(--ink);font-weight:700}
+.btn,.chip,.pill,.ask input,pre.sql,.answer,.flag,.step,.toast{border-radius:0}
+.btn{border-color:var(--ink)}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Beta · fund finance, impact and LP reporting</div>
+    <h1>Multi-strategy fund hub</h1>
+    <p>One governed database for PE, credit and housing, with impact KPIs from the same data as the financials.</p>
+  </div>
+  <div class="hint num">Synthetic firm · Q3 2026</div>
+</header>
+<div class="banner" role="note"><b>Synthetic data.</b> The firm, funds and LPs are invented; Funds A, B and C are placeholders.</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-firm" aria-selected="true" aria-controls="p-firm">Firm view</button>
+  <button role="tab" id="t-ask" aria-selected="false" aria-controls="p-ask">Six standard questions</button>
+  <button role="tab" id="t-br" aria-selected="false" aria-controls="p-br">Valuation bridge</button>
+  <button role="tab" id="t-imp" aria-selected="false" aria-controls="p-imp">Impact</button>
+  <button role="tab" id="t-rep" aria-selected="false" aria-controls="p-rep">Reported vs. now</button>
+  <button role="tab" id="t-lp" aria-selected="false" aria-controls="p-lp">LP schedule</button>
+  <button role="tab" id="t-how" aria-selected="false" aria-controls="p-how">How it works</button>
+</nav>
+
+<section id="p-firm" role="tabpanel" aria-labelledby="t-firm">
+  <div class="kpis" id="firmkpis"></div>
+  <div class="grid3" id="strats"></div>
+  <div class="card" style="margin-top:16px">
+    <h2>Open data flags across the firm</h2>
+    <p class="hint" style="margin:4px 0 8px">Every flag has an owner and has to be closed before the quarter's LP reports go out.</p>
+    <div class="tablewrap" id="flags"></div>
+  </div>
+</section>
+
+<section id="p-ask" role="tabpanel" aria-labelledby="t-ask" hidden>
+  <div class="card">
+    <h2>Six standard questions</h2>
+    <p class="hint" style="margin:4px 0 0">Answers come from a query over approved metric definitions, never from the model's memory, and the query is shown so anyone can check it. This beta ships six pre-built questions; a typed question is keyword-matched to the nearest of the six, not translated into a new query.</p>
+    <div class="chips" id="chips"></div>
+    <form class="ask" id="askform"><input id="q" type="text" placeholder="Type a question; it is matched to the nearest of the six above" aria-label="Question"><button class="btn" type="submit">Ask</button></form>
+    <div id="ans"></div>
+  </div>
+</section>
+
+<section id="p-br" role="tabpanel" aria-labelledby="t-br" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Fund A fair value, Q2 to Q3 2026</h2>
+      <p class="hint" style="margin:2px 0 4px">Fund share of equity value. Each company's change splits exactly into earnings, multiple and net debt; the parts add to the total.</p>
+      <div class="legend"><span><i style="background:var(--tot)"></i>Quarter-end value</span><span><i style="background:var(--s1)"></i>Increase</span><span><i style="background:var(--s2)"></i>Decrease</span></div>
+      <div class="chart" id="wf"></div>
+    </div>
+    <div class="card">
+      <h2>By company ($M, fund share)</h2>
+      <div class="tablewrap" id="brtbl" style="margin-top:8px"></div>
+      <p class="hint" style="margin-top:8px">Earnings effect = change in LTM EBITDA × Q2 multiple. Multiple effect = change in multiple × Q3 EBITDA. Net debt effect = minus the change in net debt. All × fund ownership.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px" id="brnotes"></div>
+</section>
+
+<section id="p-imp" role="tabpanel" aria-labelledby="t-imp" hidden>
+  <div class="kpis" id="impkpis"></div>
+  <div class="card">
+    <h2>Impact KPIs by company, Q3 2026</h2>
+    <p class="hint" style="margin:4px 0 8px">Reach counts people served. Quality is each sector's agreed measure of how well they are served, alongside customer NPS. Source shows whether the figure arrives from company systems automatically, by a manual template, or not yet. Evidence shows how far each figure can be checked: measured in a system of record, reported by the company with no system extract behind it, or estimated from an assumption.</p>
+    <div class="tablewrap" id="imptbl"></div>
+    <h2 style="margin-top:20px">Evidence and coverage by sector</h2>
+    <p class="hint" style="margin:4px 0 8px">Share of each sector's reach by evidence grade, and how each company's quality measure is supported. Reach is never added across sectors.</p>
+    <div class="tablewrap" id="impcov"></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card" id="impdraft"></div>
+    <div class="card">
+      <h3>Why impact belongs in the same hub</h3>
+      <ul class="clean">
+        <li>Reach and quality come from the same systems as revenue and EBITDA: patient visits, placements, participants, households.</li>
+        <li>One definition registry means "patients served" is counted the same way in the board deck, the LP letter and the impact report.</li>
+        <li>Manual templates are flagged so the team knows which numbers to automate first.</li>
+        <li>Quality moves before financials do. A falling quality measure is an early warning for the value creation plan.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="p-rep" role="tabpanel" aria-labelledby="t-rep" hidden>
+  <div class="card">
+    <h2>Did anything we already told LPs change?</h2>
+    <p class="hint" style="margin:4px 0 8px">Every quarter's LP report is frozen as an as-reported snapshot. The hub compares it with the current database and lists every difference above $0.1M or 0.1x.</p>
+    <div id="restate"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Consistency checks before the Q3 reports</h2>
+    <div class="tablewrap" id="checks" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="p-lp" role="tabpanel" aria-labelledby="t-lp" hidden>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+      <div><h2>Fund A portfolio company schedule, Q3 2026</h2><p class="hint" style="margin:2px 0 0">ILPA-style layout, filled from the hub. Hover any underlined cell to see where it came from.</p></div>
+      <button class="btn" id="copylp" type="button">Copy as CSV</button>
+    </div>
+    <div class="tablewrap chart" id="lp" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="p-how" role="tabpanel" aria-labelledby="t-how" hidden>
+  <div class="card">
+    <h2>How the beta works</h2>
+    <p class="hint" style="margin:4px 0">Dashed cards are mocked here. Solid cards run in the page.</p>
+    <div class="flow">
+      <div class="step mock"><span class="tag mockt">Mocked</span><b>1. Load</b><small>Company packages, loan tapes, property rent rolls, impact templates and capital accounts land in one warehouse.</small></div>
+      <div class="step mock"><span class="tag mockt">Mocked</span><b>2. Define</b><small>One registry of definitions per strategy: valuation EBITDA, par and yield, occupancy, patients served.</small></div>
+      <div class="step"><span class="tag real">Runs here</span><b>3. Compute</b><small>Fair value, MOIC, the bridge, firm roll-up and impact totals, in code from stored figures.</small></div>
+      <div class="step mock"><span class="tag mockt">Pre-built here</span><b>4. Ask</b><small>Production: an LLM turns a question into SQL over the registry and shows it. Here: six built-in queries, matched by keyword.</small></div>
+      <div class="step"><span class="tag real">Runs here</span><b>5. Freeze and compare</b><small>Snapshot what went to LPs; flag any later change.</small></div>
+      <div class="step"><span class="tag real">Runs here</span><b>6. Fill schedules</b><small>LP templates and impact summaries with lineage on every cell.</small></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>Metric definitions (excerpt)</h3>
+      <div class="tablewrap"><table><thead><tr><th>Metric</th><th>Definition used for LP reporting</th></tr></thead><tbody>
+        <tr><td>Fair value (PE)</td><td style="white-space:normal">(LTM EBITDA × multiple − net debt) × fund ownership. Multiples approved by the valuation committee.</td></tr>
+        <tr><td>Par outstanding (credit)</td><td style="white-space:normal">Principal outstanding at quarter end, per the loan administrator.</td></tr>
+        <tr><td>Physical occupancy (housing)</td><td style="white-space:normal">Occupied units ÷ total units on the last day of the quarter, per the rent roll.</td></tr>
+        <tr><td>Reach</td><td style="white-space:normal">Unique people served in the trailing twelve months, de-duplicated within each company.</td></tr>
+        <tr><td>Evidence grade</td><td style="white-space:normal">Measured: counted in a system of record. Self-reported: sent by the company with no system extract behind it. Estimated: derived from an assumption, such as average class size.</td></tr>
+        <tr><td>Customer NPS</td><td style="white-space:normal">Promoters minus detractors, from the company's own survey, with sample size stored beside it.</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>Guardrails</h3>
+      <ul class="clean">
+        <li>The model never supplies a number. It writes the query; the database answers; the query is shown.</li>
+        <li>Questions run only over approved definitions. Ambiguous ones ("EBITDA", "occupancy") are asked back, not guessed.</li>
+        <li>As-reported snapshots are read-only. Changes after a report create a flag that someone has to close.</li>
+        <li>Patient, student and client records never enter the hub; only counts and rates computed inside each company.</li>
+        <li>LP-level data follows existing access rules; this demo shows fund and company level only.</li>
+      </ul>
+      <h3 style="margin-top:14px">A 60-day pilot</h3>
+      <ul class="clean"><li>Load four quarters for one flagship fund, plus one quarter for credit and housing.</li><li>Reconcile the bridge and schedule to the last two LP reports.</li><li>Automate the three impact KPIs that are filled by hand today.</li><li>Answer the next ten LP data requests through the hub and time them.</li></ul>
+    </div>
+  </div>
+</section>
+<footer>Multi-Strategy Fund Hub Beta · prepared by JD Elder · synthetic data to show the workflow. Valuation methods simplified; not a description of any real firm's policies or funds.</footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)}
+function copyText(txt,ok){const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand("copy")}catch(e){}ta.remove();toast(r?ok:"Select the text and copy it manually")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast(ok)).catch(fb);else fb()}
+const M=v=>"$"+v.toFixed(1)+"M", S=v=>(v>=0?"+":"−")+"$"+Math.abs(v).toFixed(1)+"M", X=v=>v.toFixed(1)+"x", N=v=>v.toLocaleString("en-US");
+// Fund A (flagship PE). $M. ltm/nd/mult: [Q2, Q3]. own = fund ownership. cost = invested capital.
+// imp: reach (people, TTM), unit, quality measure + value + prior, nps [prior, now], src: auto | manual | missing
+const C=[
+ {n:"Aspen",t:"Multi-site outpatient clinics",sec:"Healthcare",d:"2023-03",own:.82,cost:60,ltm:[19.1,19.6],nd:[100,99],m:[13.0,13.0],em:11.0,
+  imp:{reach:182000,unit:"patients",q:"Visits completed as scheduled",qv:88,qp:86,nps:[57,61],src:"auto"}},
+ {n:"Birch",t:"Home-based care",sec:"Healthcare",d:"2024-06",own:.75,cost:45,ltm:[12.5,12.6],nd:[64,65],m:[12.0,11.5],em:12.5,
+  imp:{reach:14800,unit:"patients",q:"Patients avoiding hospital readmission",qv:88.8,qp:89.6,nps:[60,58],src:"auto"}},
+ {n:"Cypress",t:"Hospice",sec:"Healthcare",d:"2022-09",own:.90,cost:55,ltm:[13.3,12.9],nd:[80,80],m:[11.0,10.5],em:12.0,
+  imp:{reach:3400,unit:"families",q:"Families rating care top box",qv:84,qp:87,nps:[66,63],src:"manual"}},
+ {n:"Dogwood",t:"K-12 staffing",sec:"Knowledge & learning",d:"2024-02",own:.70,cost:50,ltm:[13.8,14.2],nd:[66,65],m:[12.5,12.5],em:11.0,
+  imp:{reach:1100000,unit:"students",q:"Classroom vacancies filled",qv:91,qp:89,nps:[41,46],src:"auto"}},
+ {n:"Elm",t:"Special education services",sec:"Knowledge & learning",d:"2025-01",own:.80,cost:85,ltm:[21.4,21.6],nd:[117,116],m:[12.0,12.0],em:11.5,
+  imp:{reach:24000,unit:"students",q:"Learning plan goals on track",qv:78,qp:76,nps:[52,54],src:"manual"}},
+ {n:"Fir",t:"Benefits administration",sec:"Financial services",d:"2023-05",own:.85,cost:40,ltm:[9.8,10.2],nd:[42,42],m:[14.0,14.5],em:12.0,
+  imp:{reach:410000,unit:"participants",q:"Claims paid within two days",qv:96,qp:94,nps:[38,44],src:"auto"}},
+ {n:"Ginkgo",t:"Small business insurance services",sec:"Financial services",d:"2025-04",own:.65,cost:30,ltm:[6.0,6.0],nd:[32,33],m:[13.0,12.0],em:13.5,
+  imp:{reach:21000,unit:"small businesses",q:"Policies renewed",qv:87,qp:88,nps:[45,44],src:"auto"}},
+ {n:"Hawthorn",t:"Wealth management",sec:"Financial services",d:"2022-04",own:.88,cost:45,ltm:[17.8,18.2],nd:[76,75],m:[11.5,12.0],em:10.0,
+  imp:{reach:3900,unit:"households",q:"Households retained",qv:96.0,qp:96.4,nps:[70,72],src:"auto"}},
+ {n:"Ivy",t:"Behavioral health",sec:"Healthcare",d:"2026-01",own:.60,cost:28,ltm:[7.2,7.2],nd:[41,41],m:[12.5,12.5],em:12.5,pending:true,
+  imp:{reach:9800,unit:"patients",q:"Patients in treatment at 90 days",qv:null,qp:71,nps:[null,null],src:"missing"}},
+ {n:"Juniper",t:"Workforce training",sec:"Knowledge & learning",d:"2023-08",own:.78,cost:50,ltm:[12.0,11.7],nd:[50,49],m:[10.0,9.5],em:11.0,
+  imp:{reach:52000,unit:"learners",q:"Learners completing a credential",qv:64,qp:61,nps:[48,49],src:"manual"}}
+];
+// Evidence grade per KPI [reach, quality]: sys = counted in a system of record, self = sent by the company with no system extract, est = derived from an assumption, none = not reported
+const EV={Aspen:["sys","sys"],Birch:["sys","self"],Cypress:["self","self"],Dogwood:["est","sys"],Elm:["self","self"],Fir:["sys","sys"],Ginkgo:["sys","sys"],Hawthorn:["sys","sys"],Ivy:["est","none"],Juniper:["self","self"]};
+C.forEach(c=>{c.imp.ev=EV[c.n]});
+const REPORTED={Birch:{ltm:12.8,why:"Auditor adjustment to Q2 revenue recognition, booked in the September package"},Elm:{nd:115,why:"Purchase price true-up on the add-on, settled in August, increased Q2 net debt"}};
+C.forEach(c=>{
+  c.ev=[0,1].map(i=>c.ltm[i]*c.m[i]); c.eq=[0,1].map(i=>c.ev[i]-c.nd[i]); c.fv=c.eq.map(e=>e*c.own);
+  c.moic=c.fv[1]/c.cost; c.lev=c.nd[1]/c.ltm[1];
+  c.bE=(c.ltm[1]-c.ltm[0])*c.m[0]*c.own; c.bM=(c.m[1]-c.m[0])*c.ltm[1]*c.own; c.bD=-(c.nd[1]-c.nd[0])*c.own;
+  const r=REPORTED[c.n]; if(r){const l=r.ltm??c.ltm[0], d=r.nd??c.nd[0]; c.fvRep=(l*c.m[0]-d)*c.own}
+});
+const sum=f=>C.reduce((a,c)=>a+f(c),0);
+const FV2=sum(c=>c.fv[0]),FV3=sum(c=>c.fv[1]),COST=sum(c=>c.cost),BE=sum(c=>c.bE),BM=sum(c=>c.bM),BD=sum(c=>c.bD);
+const FV2REP=sum(c=>c.fvRep??c.fv[0]);
+
+// Fund B (credit) and Fund C (housing), synthetic, summary level
+const CREDIT={nav:[1098,1120],loans:14,par:1180,yield:10.4,watch:[{n:"Loan 07 · education services",note:"Interest coverage 1.3x vs 1.5x covenant; amendment under discussion"}],nonaccrual:0};
+const HOUSING={nav:[628,640],props:9,units:4820,occ:[94.6,95.1],afford:82,flag:"Property 4 rent roll received after quarter end; occupancy uses August"};
+
+/* ---------- firm view ---------- */
+function drawFirm(){
+  const nav2=FV2+CREDIT.nav[0]+HOUSING.nav[0], nav3=FV3+CREDIT.nav[1]+HOUSING.nav[1];
+  const impMissing=C.filter(c=>c.imp.src==="missing").length, impManual=C.filter(c=>c.imp.src==="manual").length;
+  const flags=[
+   ["Fund A","Birch Q2 EBITDA changed after the Q2 LP report","Fund finance","Disclosure decision"],
+   ["Fund A","Elm Q2 net debt changed after the Q2 LP report","Fund finance","Disclosure decision"],
+   ["Fund A","Ivy September package not received; marked on Q2 EBITDA","Deal team","Chase company"],
+   ["Fund A","Fir $0.16M EBITDA adjustment under review","Deal team","Confirm or reverse"],
+   ["Fund A","Ivy impact KPIs missing for Q3","Impact team","Chase company"],
+   ["Fund A","Dogwood student reach is an estimate, not a count from district systems","Impact team","Label or replace"],
+   ["Fund B",CREDIT.watch[0].n+": "+CREDIT.watch[0].note,"Credit team","Watch list"],
+   ["Fund C",HOUSING.flag,"Asset management","Update when received"]
+  ];
+  $("#firmkpis").innerHTML=[["Firm NAV, Q3",M(nav3),"three strategies"],["Change this quarter",S(nav3-nav2),((nav3/nav2-1)*100).toFixed(1)+"% on Q2"],["Open data flags",String(flags.length),"across all funds"],["Impact KPIs automated",(C.length-impMissing-impManual)+" of "+C.length,impManual+" manual, "+impMissing+" missing"]]
+   .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
+  const card=(name,kind,rows,note)=>`<div class="card strat"><div class="eyebrow">${kind}</div><h3>${name}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd class="num">${r[1]}</dd>`).join("")}</dl>${note?`<p class="hint" style="margin:10px 0 0">${note}</p>`:""}</div>`;
+  $("#strats").innerHTML=
+    card("Fund A","Flagship private equity",[["NAV (fair value)",M(FV3)],["Change",S(FV3-FV2)],["Gross MOIC",X(FV3/COST)],["Companies","10"],["Sectors","3"]],"LP metric: fair value and MOIC.")+
+    card("Fund B","Credit",[["NAV",M(CREDIT.nav[1])],["Change",S(CREDIT.nav[1]-CREDIT.nav[0])],["Par outstanding",M(CREDIT.par)],["Weighted yield",CREDIT.yield.toFixed(1)+"%"],["Watch list / non-accrual",CREDIT.watch.length+" / "+CREDIT.nonaccrual]],"LP metric: par, yield and credit quality.")+
+    card("Fund C","Housing",[["NAV",M(HOUSING.nav[1])],["Change",S(HOUSING.nav[1]-HOUSING.nav[0])],["Properties / units",HOUSING.props+" / "+N(HOUSING.units)],["Occupancy",HOUSING.occ[1].toFixed(1)+"%"],["Units affordable",HOUSING.afford+"%"]],"LP metric: NOI, occupancy and affordability.");
+  $("#flags").innerHTML=`<table><thead><tr><th>Fund</th><th>Flag</th><th>Owner</th><th>Next step</th></tr></thead><tbody>${flags.map(f=>`<tr><td>${f[0]}</td><td style="white-space:normal">${esc(f[1])}</td><td>${f[2]}</td><td><span class="pill st-warn">${f[3]}</span></td></tr>`).join("")}</tbody></table>`;
+  return {nav2,nav3};
+}
+const FIRM=drawFirm();
+
+/* ---------- ask ---------- */
+const QS=[
+ {q:"What is NAV by strategy this quarter?",kw:["nav","strategy","firm","credit","housing","total"],
+  sql:"SELECT strategy, fund, SUM(nav) AS nav_q3,\n       SUM(nav) - SUM(nav_prior) AS change\nFROM   v_firm_nav\nWHERE  quarter = '2026Q3'\nGROUP  BY strategy, fund\nORDER  BY nav_q3 DESC;",
+  run(){const r=[["Credit","Fund B",CREDIT.nav[1],CREDIT.nav[1]-CREDIT.nav[0]],["Flagship PE","Fund A",FV3,FV3-FV2],["Housing","Fund C",HOUSING.nav[1],HOUSING.nav[1]-HOUSING.nav[0]]].sort((a,b)=>b[2]-a[2]);return{text:"Firm NAV is "+M(FIRM.nav3)+", up "+S(FIRM.nav3-FIRM.nav2).replace("+","")+" on Q2.",cols:["Strategy","Fund","NAV, Q3","Change"],rows:r.map(x=>[x[0],x[1],M(x[2]),S(x[3])])}}},
+ {q:"Which companies are missing impact data or still report it by hand?",kw:["impact","missing","manual","kpi","automat"],
+  sql:"SELECT company, sector, kpi_source, last_received\nFROM   v_impact_kpis\nWHERE  fund = 'Fund A' AND quarter = '2026Q3'\n  AND  kpi_source IN ('manual', 'missing')\nORDER  BY kpi_source DESC, company;",
+  run(){const r=C.filter(c=>c.imp.src!=="auto").sort((a,b)=>a.imp.src<b.imp.src?-1:1);return{text:r.filter(c=>c.imp.src==="missing").length+" company is missing Q3 impact data and "+r.filter(c=>c.imp.src==="manual").length+" still send it by template. These are the first to automate.",cols:["Company","Sector","Source"],rows:r.map(c=>[c.n,c.sec,c.imp.src==="missing"?"Missing":"Manual template"])}}},
+ {q:"Where did quality fall this quarter?",kw:["quality","fell","fall","declin","worse","drop"],
+  sql:"SELECT company, quality_measure, value_prior, value_now,\n       value_now - value_prior AS change\nFROM   v_impact_kpis\nWHERE  quarter = '2026Q3' AND value_now < value_prior\nORDER  BY change;",
+  run(){const r=C.filter(c=>c.imp.qv!=null&&c.imp.qv<c.imp.qp).sort((a,b)=>(a.imp.qv-a.imp.qp)-(b.imp.qv-b.imp.qp));return{text:r.length+" companies saw their quality measure fall. Cypress also took a lower valuation multiple this quarter, so quality and value are moving together there.",cols:["Company","Measure","Q2","Q3","Change"],rows:r.map(c=>[c.n,c.imp.q,c.imp.qp+"%",c.imp.qv+"%",(c.imp.qv-c.imp.qp).toFixed(1)+" pts"])}}},
+ {q:"Which Fund A companies are marked below cost?",kw:["below cost","under cost","underwater","impair","below 1"],
+  sql:"SELECT company, invested_capital, fair_value,\n       fair_value / invested_capital AS gross_moic\nFROM   v_fund_marks\nWHERE  fund = 'Fund A' AND quarter = '2026Q3'\n  AND  fair_value < invested_capital\nORDER  BY gross_moic;",
+  run(){const r=C.filter(c=>c.moic<1).sort((a,b)=>a.moic-b.moic);return{text:r.length+" companies are marked below cost, together "+M(r.reduce((a,c)=>a+c.cost-c.fv[1],0))+" under invested capital.",cols:["Company","Invested","Fair value","Gross MOIC"],rows:r.map(c=>[c.n,M(c.cost),M(c.fv[1]),X(c.moic)])}}},
+ {q:"What drove the change in Fund A value this quarter?",kw:["drove","driver","bridge","change in","why did","roll"],
+  sql:"SELECT SUM(ebitda_effect)   AS earnings,\n       SUM(multiple_effect) AS multiple,\n       SUM(net_debt_effect) AS net_debt\nFROM   v_fv_bridge\nWHERE  fund = 'Fund A' AND from_q = '2026Q2' AND to_q = '2026Q3';",
+  run(){return{text:"Fair value moved "+S(FV3-FV2)+": earnings "+S(BE)+", multiples "+S(BM)+", net debt "+S(BD)+". See the Valuation bridge tab for the company detail.",cols:["Driver","Effect"],rows:[["Earnings (LTM EBITDA)",S(BE)],["Valuation multiple",S(BM)],["Net debt",S(BD)],["Total",S(FV3-FV2)]]}}},
+ {q:"Which Q2 figures changed after we reported them to LPs?",kw:["changed","restat","reported","revis","after"],
+  sql:"SELECT s.company, s.metric, s.value AS as_reported, m.value AS current\nFROM   lp_report_snapshots s\nJOIN   metrics m USING (company, quarter, metric)\nWHERE  s.report = '2026Q2 Fund A LP report'\n  AND  ABS(s.value - m.value) > 0.1;",
+  run(){return{text:"Two Q2 figures changed after the Q2 LP report, moving Q2 fair value by "+S(FV2-FV2REP)+". Details on the Reported vs. now tab.",cols:["Company","Metric","As reported","Now"],rows:Object.entries(REPORTED).map(([n,r])=>{const c=C.find(x=>x.n===n);return r.ltm!=null?[n,"Q2 LTM EBITDA",M(r.ltm),M(c.ltm[0])]:[n,"Q2 net debt",M(r.nd),M(c.nd[0])]})}}}
+];
+let QI=0;
+$("#chips").innerHTML=QS.map((q,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===QI}">${esc(q.q)}</button>`).join("");
+$("#chips").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{QI=+b.dataset.i;$("#q").value="";drawAns()}));
+$("#askform").addEventListener("submit",e=>{e.preventDefault();const t=$("#q").value.toLowerCase().trim();if(!t)return;
+  let best=-1,bs=0;QS.forEach((q,i)=>{const s=q.kw.filter(k=>t.includes(k)).length;if(s>bs){bs=s;best=i}});
+  if(best<0){QI=-1;$("#chips").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed","false"));$("#ans").innerHTML=`<div class="flag"><b>No match among the six standard questions</b>In production this would be translated into a query over the approved metric definitions, and shown before it runs. If the question is ambiguous, for example "occupancy" without saying physical or economic, the hub asks which one.</div>`;return}
+  QI=best;drawAns(true)});
+function drawAns(matched){
+  $("#chips").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===QI));
+  const q=QS[QI],r=q.run();
+  $("#ans").innerHTML=`${matched?`<p class="hint" style="margin:10px 0 0">Nearest of the six: "${esc(q.q)}"</p>`:""}<p class="answer">${esc(r.text)}</p>
+   <div class="tablewrap"><table><thead><tr>${r.cols.map((c,i)=>`<th class="${i?"r":""}">${c}</th>`).join("")}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map((v,i)=>`<td class="${i?"r num":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+   <details style="margin-top:10px" open><summary class="hint" style="cursor:pointer">Query that produced this answer</summary><pre class="sql">${esc(q.sql)}</pre></details>
+   <p class="hint">Source: Q3 2026 marks and KPIs (synthetic). Ivy uses Q2 EBITDA and has no Q3 impact data until its September package arrives.</p>`;
+}
+drawAns();
+
+/* ---------- bridge ---------- */
+function drawBridge(){
+  const steps=[["Q2 fair value",FV2,"tot"],["Earnings",BE,"d"],["Multiples",BM,"d"],["Net debt",BD,"d"],["Q3 fair value",FV3,"tot"]];
+  const W=560,H=320,m={l:52,r:14,t:24,b:40};const lo=Math.floor((Math.min(FV2,FV3)-30)/10)*10,hi=Math.ceil((Math.max(FV2,FV3)+20)/10)*10;
+  const y=v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b),bw=(W-m.l-m.r)/steps.length;
+  let g="";for(let v=lo;v<=hi;v+=20)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--axis)">$${v}M</text>`;
+  let run=0;steps.forEach((s,i)=>{const x0=m.l+i*bw+bw*0.22,w=bw*0.56;let a,b,fill;
+    if(s[2]==="tot"){a=lo;b=s[1];run=s[1];fill="var(--tot)"}else{a=run;b=run+s[1];run=b;fill=s[1]>=0?"var(--s1)":"var(--s2)"}
+    const top=y(Math.max(a,b)),hgt=Math.max(2,Math.abs(y(a)-y(b)));
+    g+=`<rect x="${x0}" y="${top}" width="${w}" height="${hgt}" rx="3" fill="${fill}"/>`;
+    g+=`<text x="${x0+w/2}" y="${top-6}" text-anchor="middle" font-size="12" fill="var(--ink)" class="num">${s[2]==="tot"?M(s[1]):S(s[1])}</text>`;
+    g+=`<text x="${x0+w/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11.5" fill="var(--ink2)">${s[0]}</text>`;
+    if(i<steps.length-1)g+=`<line x1="${x0+w}" x2="${x0+bw}" y1="${y(run)}" y2="${y(run)}" stroke="var(--line2)"/>`;
+  });
+  g+=`<text x="${m.l}" y="12" font-size="10.5" fill="var(--muted)">Axis starts at $${lo}M</text>`;
+  $("#wf").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fund A fair value bridge from Q2 to Q3">${g}</svg>`;
+  const rows=C.slice().sort((a,b)=>(b.fv[1]-b.fv[0])-(a.fv[1]-a.fv[0]));
+  const cell=v=>`<td class="r num ${v>0.05?"d-pos":v<-0.05?"d-neg":""}">${Math.abs(v)<0.05?"–":S(v).replace("$","").replace("M","")}</td>`;
+  $("#brtbl").innerHTML=`<table><thead><tr><th>Company</th><th class="r">Q2</th><th class="r">Earnings</th><th class="r">Multiple</th><th class="r">Net debt</th><th class="r">Q3</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${c.n}${c.pending?' <span class="pill st-warn">! Q2 EBITDA</span>':""}</td><td class="r num">${c.fv[0].toFixed(1)}</td>${cell(c.bE)}${cell(c.bM)}${cell(c.bD)}<td class="r num">${c.fv[1].toFixed(1)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Fund A</td><td class="r num">${FV2.toFixed(1)}</td>${cell(BE)}${cell(BM)}${cell(BD)}<td class="r num">${FV3.toFixed(1)}</td></tr></tfoot></table>`;
+  const fir=C.find(c=>c.n==="Fir"),firAdj=0.16*fir.m[1]*fir.own;
+  const multDown=C.filter(c=>c.m[1]<c.m[0]).map(c=>c.n);
+  $("#brnotes").innerHTML=`<h3>Draft commentary for the Fund A LP letter</h3><p style="margin:6px 0 0">Fund A fair value ${FV3>=FV2?"rose":"fell"} ${S(FV3-FV2).replace("+","")} in the quarter to ${M(FV3)} (${X(FV3/COST)} gross MOIC). Earnings growth added ${M(BE)} and debt paydown ${M(BD)}; lower marks at ${multDown.join(", ")} took ${M(-sum(c=>Math.min(0,c.bM)))}, partly offset by higher marks at ${C.filter(c=>c.m[1]>c.m[0]).map(c=>c.n).join(" and ")}.</p>
+   <div class="flag"><b>! Check before this goes out</b>Fir's Q3 EBITDA includes a $0.16M adjustment still under review. At Fir's ${X(fir.m[1])} mark and ${Math.round(fir.own*100)}% ownership, it is worth ${M(firAdj)} of fair value. Ivy is carried on Q2 EBITDA pending its September package.</div>
+   <p class="hint">Every figure above is computed from the hub. The sentence structure would be drafted by a model in production; it cannot change a number.</p>`;
+}
+
+/* ---------- impact ---------- */
+function drawImpact(){
+  const bySec={};C.forEach(c=>{(bySec[c.sec]=bySec[c.sec]||[]).push(c)});
+  const withNps=C.filter(c=>c.imp.nps[1]!=null);
+  const npsNow=withNps.reduce((a,c)=>a+c.imp.nps[1],0)/withNps.length, npsPrior=withNps.reduce((a,c)=>a+c.imp.nps[0],0)/withNps.length;
+  const qUp=C.filter(c=>c.imp.qv!=null&&c.imp.qv>c.imp.qp).length, qDown=C.filter(c=>c.imp.qv!=null&&c.imp.qv<c.imp.qp).length;
+  const hc=bySec["Healthcare"].reduce((a,c)=>a+c.imp.reach,0);
+  const evAll=C.flatMap(c=>c.imp.ev),sysN=evAll.filter(e=>e==="sys").length;
+  $("#impkpis").innerHTML=[["Patients and families served",N(hc),"healthcare, trailing 12 months"],["Students and learners",N(bySec["Knowledge & learning"].reduce((a,c)=>a+c.imp.reach,0)),"knowledge and learning"],["Participants, households, businesses",N(bySec["Financial services"].reduce((a,c)=>a+c.imp.reach,0)),"financial services"],["Average customer NPS",npsNow.toFixed(0),(npsNow-npsPrior>=0?"+":"")+(npsNow-npsPrior).toFixed(1)+" on Q2, "+withNps.length+" companies"],["KPIs measured in a system",sysN+" of "+evAll.length,"reach and quality across "+C.length+" companies"]]
+   .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
+  const evPill=e=>e==="sys"?'<span class="pill st-good">Measured</span>':e==="self"?'<span class="pill st-warn">Self-reported</span>':e==="est"?'<span class="pill st-crit">Estimated</span>':'<span class="pill st-off">None</span>';
+  const srcPill=s=>s==="auto"?'<span class="pill st-good">Automated</span>':s==="manual"?'<span class="pill st-warn">Manual template</span>':'<span class="pill st-crit">Missing</span>';
+  const chg=(a,b,u)=>a==null||b==null?'<td class="r num">–</td>':`<td class="r num ${b-a>0.05?"d-pos":b-a<-0.05?"d-neg":""}">${b-a>=0?"+":""}${(b-a).toFixed(u?1:0)}${u||""}</td>`;
+  $("#imptbl").innerHTML=`<table><thead><tr><th>Company</th><th>Sector</th><th class="r">Reach</th><th>Reach evidence</th><th>Quality measure</th><th class="r">Q3</th><th class="r">vs Q2</th><th>Quality evidence</th><th class="r">NPS</th><th class="r">vs Q2</th><th>Source</th></tr></thead><tbody>${C.map(c=>`<tr><td>${c.n}</td><td>${c.sec}</td><td class="r num">${N(c.imp.reach)} ${c.imp.unit}</td><td>${evPill(c.imp.ev[0])}</td><td>${c.imp.q}</td><td class="r num">${c.imp.qv==null?"–":c.imp.qv+"%"}</td>${chg(c.imp.qp,c.imp.qv," pts")}<td>${evPill(c.imp.ev[1])}</td><td class="r num">${c.imp.nps[1]??"–"}</td>${chg(c.imp.nps[0],c.imp.nps[1],"")}<td>${srcPill(c.imp.src)}</td></tr>`).join("")}</tbody></table>`;
+  const share=(cs,g)=>{const t=cs.reduce((a,c)=>a+c.imp.reach,0);return (t?cs.filter(c=>c.imp.ev[0]===g).reduce((a,c)=>a+c.imp.reach,0)/t*100:0).toFixed(1)+"%"};
+  const qn=(cs,g)=>cs.filter(c=>c.imp.ev[1]===g).length;
+  $("#impcov").innerHTML=`<table><thead><tr><th>Sector</th><th class="r">Companies reporting</th><th class="r">Reach measured</th><th class="r">Reach self-reported</th><th class="r">Reach estimated</th><th>Quality measure evidence</th></tr></thead><tbody>${Object.entries(bySec).map(([s,cs])=>`<tr><td>${s}</td><td class="r num">${cs.filter(c=>c.imp.src!=="missing").length} of ${cs.length}</td><td class="r num">${share(cs,"sys")}</td><td class="r num">${share(cs,"self")}</td><td class="r num">${share(cs,"est")}</td><td>${qn(cs,"sys")} measured, ${qn(cs,"self")} self-reported, ${qn(cs,"none")} not reported</td></tr>`).join("")}</tbody></table>`;
+  const est=C.filter(c=>c.imp.ev[0]==="est"),big=est.slice().sort((a,b)=>b.imp.reach-a.imp.reach)[0];
+  const estNote=big?` ${est.map(c=>c.n).join(" and ")} reach ${est.length>1?"figures are estimates":"is an estimate"}. ${big.n} alone is ${Math.round(big.imp.reach/bySec[big.sec].reduce((a,c)=>a+c.imp.reach,0)*100)}% of the ${big.sec.toLowerCase()} total, so label it as an estimate or report it apart.`:"";
+  const down=C.filter(c=>c.imp.qv!=null&&c.imp.qv<c.imp.qp).map(c=>c.n);
+  $("#impdraft").innerHTML=`<h3>Draft impact summary for the Q3 LP letter</h3>
+   <p style="margin:6px 0 0">Fund A companies served ${N(hc)} patients and families, ${N(bySec["Knowledge & learning"].reduce((a,c)=>a+c.imp.reach,0))} students and learners, and ${N(bySec["Financial services"].reduce((a,c)=>a+c.imp.reach,0))} participants, households and small businesses over the last twelve months. Quality measures improved at ${qUp} companies and declined at ${qDown} (${down.join(", ")}). Average customer NPS moved from ${npsPrior.toFixed(0)} to ${npsNow.toFixed(0)}.</p>
+   <div class="flag"><b>! Check before this goes out</b>Ivy has no Q3 impact data and is excluded from the averages. Cypress, Elm and Juniper reported by manual template; confirm their figures with each company.${estNote}</div>
+   <p class="hint">Reach is not summed across sectors: a patient, a student and a household are different units.</p>`;
+}
+
+/* ---------- reported vs now ---------- */
+function drawRep(){
+  let h=`<div class="tablewrap"><table><thead><tr><th>Company</th><th>Metric</th><th class="r">In Q2 LP report</th><th class="r">Database now</th><th class="r">Q2 fair value impact</th><th>Status</th></tr></thead><tbody>`;
+  Object.entries(REPORTED).forEach(([n,r])=>{const c=C.find(x=>x.n===n);const imp=c.fv[0]-c.fvRep;
+    h+=`<tr><td>${n}</td><td>${r.ltm!=null?"Q2 LTM EBITDA":"Q2 net debt"}</td><td class="r num">${M(r.ltm??r.nd)}</td><td class="r num">${M(r.ltm!=null?c.ltm[0]:c.nd[0])}</td><td class="r num d-neg">${S(imp)}</td><td><span class="pill st-warn">! Needs a disclosure decision</span></td></tr>`});
+  h+=`</tbody></table></div>`;
+  h+=Object.entries(REPORTED).map(([n,r])=>`<div class="flag"><b>${n}: why it changed</b>${esc(r.why)}.</div>`).join("");
+  h+=`<p style="margin:10px 0 0">Fund A Q2 fair value as reported: <b class="num">${M(FV2REP)}</b>; on today's data: <b class="num">${M(FV2)}</b> (${S(FV2-FV2REP)}). Suggested handling: show Q2 as restated in the Q3 bridge with a footnote, so the quarter's change isn't overstated by the correction.</p>`;
+  $("#restate").innerHTML=h;
+  const ck=[
+   ["Fund A bridge parts add to the total change",Math.abs(BE+BM+BD-(FV3-FV2))<1e-6,"Earnings + multiple + net debt = "+S(BE+BM+BD)],
+   ["Every Fund A company has a Q3 financial package",!C.some(c=>c.pending),"Ivy pending; carried on Q2 EBITDA"],
+   ["No EBITDA adjustments under review in marked EBITDA",false,"Fir: $0.16M under review"],
+   ["Every company has Q3 impact KPIs",!C.some(c=>c.imp.src==="missing"),"Ivy missing"],
+   ["Every reach figure is measured in a system or labelled as an estimate",!C.some(c=>c.imp.ev[0]==="est"),C.filter(c=>c.imp.ev[0]==="est").map(c=>c.n).join(" and ")+" are estimates"],
+   ["Housing occupancy uses quarter-end rent rolls",false,"Property 4 uses August"],
+   ["Firm NAV equals the sum of fund NAVs",Math.abs(FIRM.nav3-(FV3+CREDIT.nav[1]+HOUSING.nav[1]))<1e-9,"Recomputed, not copied"],
+   ["Q2 figures unchanged since the Q2 LP report",false,"2 changes, see above"]
+  ];
+  $("#checks").innerHTML=`<table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>${ck.map(c=>`<tr><td style="white-space:normal">${c[0]}</td><td>${c[1]?'<span class="pill st-good">✓ Pass</span>':'<span class="pill st-warn">! Review</span>'}</td><td style="white-space:normal" class="hint">${esc(c[2])}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ---------- LP schedule ---------- */
+const LPCOLS=[["Company",c=>c.n,null],["Sector",c=>c.sec,null],["Initial investment",c=>c.d,"deals.close_date · closing binder"],["Invested capital",c=>M(c.cost),"capital_activity.invested · fund admin feed, Sep 30"],["Fair value",c=>M(c.fv[1]),"v_fund_marks.fair_value · computed: (EBITDA × multiple − net debt) × ownership"],["Gross MOIC",c=>X(c.moic),"computed: fair value ÷ invested capital"],["LTM EBITDA",c=>M(c.ltm[1]),"metrics.ltm_ebitda_valuation · Sep package; Ivy: Jun package"],["Net leverage",c=>X(c.lev),"computed: net debt ÷ LTM EBITDA"],["Reach",c=>N(c.imp.reach),"v_impact_kpis.reach · trailing 12 months, de-duplicated"],["Quality, Q3",c=>c.imp.qv==null?"–":c.imp.qv+"%","v_impact_kpis.quality · sector measure agreed with the impact team"]];
+function drawLP(){
+  $("#lp").innerHTML=`<table><thead><tr>${LPCOLS.map((c,i)=>`<th class="${i>2?"r":""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${C.map((c,ri)=>`<tr>${LPCOLS.map((col,i)=>`<td class="${i>2?"r num":""} ${col[2]?"src":""}" data-r="${ri}" data-c="${i}">${esc(col[1](c))}${i===6&&c.pending?" ‡":""}</td>`).join("")}</tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td class="r num">${M(COST)}</td><td class="r num">${M(FV3)}</td><td class="r num">${X(FV3/COST)}</td><td></td><td></td><td></td><td></td></tr></tfoot></table><p class="hint" style="margin-top:8px">‡ Ivy: June quarter EBITDA; September package and Q3 impact data not yet received.</p><div class="tip" hidden></div>`;
+  const tip=$("#lp .tip");
+  $("#lp").querySelectorAll("td.src").forEach(td=>{const col=LPCOLS[+td.dataset.c],c=C[+td.dataset.r];
+    td.addEventListener("pointermove",ev=>{tip.hidden=false;tip.textContent="";const t=document.createElement("div");t.className="t";t.textContent=c.n+" · "+col[0];tip.appendChild(t);const r=document.createElement("div");r.style.fontSize="12px";r.textContent=col[2];tip.appendChild(r);const box=$("#lp").getBoundingClientRect();tip.style.left=Math.min(ev.clientX-box.left+12,box.width-240)+"px";tip.style.top=(ev.clientY-box.top+14)+"px"});
+    td.addEventListener("pointerleave",()=>tip.hidden=true)});
+}
+$("#copylp").addEventListener("click",()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';copyText([LPCOLS.map(c=>q(c[0])).join(",")].concat(C.map(c=>LPCOLS.map(col=>q(col[1](c))).join(","))).join("\n"),"Schedule copied as CSV")});
+
+const TABS=["firm","ask","br","imp","rep","lp","how"];
+function showTab(n){TABS.forEach(t=>{$("#p-"+t).hidden=t!==n;$("#t-"+t).setAttribute("aria-selected",t===n)})}
+TABS.forEach(t=>$("#t-"+t).addEventListener("click",()=>showTab(t)));
+drawBridge();drawImpact();drawRep();drawLP();
+})();
+</script>
+
+
+<div style="max-width:1180px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left,0px));font:13px/1.5 system-ui,-apple-system,sans-serif;opacity:.75"><a href="../" style="color:inherit">&larr; Back to Vistria AI &amp; Data Tools</a></div></body></html>
